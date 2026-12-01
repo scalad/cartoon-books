@@ -3,6 +3,8 @@
  const $=id=>document.getElementById(id),key='pb_science_v1',voice=$('voice');
  let records={},current=null,step=0,value=0,running=false,animation=0,progress=0;
  let audioToken=0,queue=[],paused=false;
+ let libraryScrollY=0;const pageScroll={};
+ document.addEventListener('click',event=>{if(event.isTrusted&&window.parent!==window&&window.parent.enterDefaultFullscreen)window.parent.enterDefaultFullscreen();},{capture:true,once:true});
  let playMode='story',challengeTarget=-1,challengeSolved=false,challengeCount=0,dragging=false;
  let soundContext=null;const notes=new Set();
  try {
@@ -13,7 +15,9 @@
   }
  }catch{$('storageNotice').hidden=false;}
  function save(){try{localStorage.setItem(key,JSON.stringify(records));}catch{$('storageNotice').hidden=false;}}
- function record(){return records[current.id]||={guess:null,trials:[],note:'',completed:false,mission:0};}
+ function report(id){try{if(window.parent!==window&&window.parent.embeddedOpened)window.parent.embeddedOpened('science',id);}catch{}}
+ try{const theme=localStorage.getItem('pb_theme');if(theme==='dark'||theme==='sepia')document.body.dataset.theme=theme;}catch{}
+ function record(){return records[current.id]||(records[current.id]={guess:null,trials:[],note:'',completed:false,mission:0});}
  function audioUI(active){
   $('reader').classList.toggle('speaking',active);
   $('narrate').textContent=active?'Ⅱ 暂停朗读':paused?'▶ 继续听':'▶ 再听一遍';
@@ -43,7 +47,7 @@
  }
  function playNote(setting){
   try{
-   soundContext ||= new (window.AudioContext||window.webkitAudioContext)();
+   soundContext = soundContext || new (window.AudioContext||window.webkitAudioContext)();
    const token=audioToken;
    soundContext.resume().then(()=>{
     if(token!==audioToken||!current||current.id!=='sound'||!running)return;
@@ -62,7 +66,7 @@
   return current.settings[s]+'：'+current.results[s];
  }
  function travelTime(s){return Math.sqrt(4/(9.81*Math.sin([12,25,40][s]*Math.PI/180)));}
- function list(id,items){$(id).replaceChildren(...items.map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));}
+ function list(id,items){const node=$(id);node.textContent='';node.append(...items.map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));}
  function update(){
   const r=record(),done=r.mission===2,locked=done&&playMode==='story';
   $('next').disabled=running||(step===1&&r.guess===null)||(step===2&&!done);
@@ -99,11 +103,11 @@
   $('prediction').hidden=step!==1;$('lab').hidden=step!==2;$('reflection').hidden=step!==3;
   $('previous').disabled=step===0;$('next').textContent=['一起猜一猜 →','去试试看 →','讲讲我的发现 →','收好发现，回书架'][step];
   $('feedback').textContent=step===1&&record().guess!==null?'你的猜想已经记好，去试试看吧。':step===2?'先完成故事任务，再讲讲你的发现。':'';
-  $('choices').replaceChildren(...current.choices.map((choice,i)=>{
+  const choicesNode=$('choices');choicesNode.textContent='';choicesNode.append(...current.choices.map((choice,i)=>{
    const b=document.createElement('button'),icon=document.createElement('span'),text=document.createElement('span');icon.className='choice-icon';icon.textContent=current.choiceIcons[i];icon.setAttribute('aria-hidden','true');text.textContent=choice;b.append(icon,text);
    b.setAttribute('aria-pressed',String(record().guess===i));b.onclick=()=>{record().guess=i;save();[...$('choices').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));$('feedback').textContent='你的猜想已经记好，去试试看吧。';update();speak(['choice-'+i]);};return b;
   }));
-  $('settings').replaceChildren(...current.settings.map((s,i)=>{
+  const settingsNode=$('settings');settingsNode.textContent='';settingsNode.append(...current.settings.map((s,i)=>{
    const b=document.createElement('button'),icon=document.createElement('span'),name=document.createElement('span');icon.className='setting-icon';icon.textContent=current.symbols[i];icon.setAttribute('aria-hidden','true');name.textContent=s;b.append(icon,name);
    b.onclick=()=>selectSetting(i);return b;
   }));
@@ -117,7 +121,7 @@
  function library(){
   stop();current=null;document.body.classList.remove('playing');$('reader').hidden=true;$('library').hidden=false;document.title='小小物理学家 · 阅读世界';
   $('collection').textContent='发现书架 · '+ScienceBooks.length+' 个故事 · 已收好 '+ScienceBooks.filter(b=>records[b.id]?.completed).length+' 个发现';
-  $('books').replaceChildren(...ScienceBooks.map(b=>{
+  const booksNode=$('books');booksNode.textContent='';booksNode.append(...ScienceBooks.map(b=>{
    const card=document.createElement('a');card.className='book';card.href='#'+b.id;
    const img=document.createElement('img');img.src='science-assets/'+b.id+'.jpg';img.alt='';img.width=1536;img.height=1024;img.loading='lazy';
    const copy=document.createElement('div');copy.className='book-copy';
@@ -127,8 +131,9 @@
    const action=document.createElement('strong');action.textContent=records[b.id]?.completed?'✦ 已收好发现 · 再读一遍 →':'▶ 听故事，开始冒险 →';
    copy.append(topic,title,desc,action);card.append(img,copy);return card;
   }));
+  requestAnimationFrame(()=>window.scrollTo(0,libraryScrollY));
  }
- function route(){const b=ScienceBooks.find(b=>'#'+b.id===location.hash);if(!b){library();return;}current=b;step=0;value=0;playMode='story';challengeTarget=-1;challengeCount=0;challengeSolved=false;render();$('storyTitle').focus({preventScroll:true});window.scrollTo(0,0);}
+ function route(){const b=ScienceBooks.find(b=>'#'+b.id===location.hash);report(b?b.id:null);if(!b){library();return;}if(!current)libraryScrollY=window.scrollY;if(window.parent!==window&&window.parent.enterDefaultFullscreen)window.parent.enterDefaultFullscreen();current=b;step=0;value=0;playMode='story';challengeTarget=-1;challengeCount=0;challengeSolved=false;render();$('storyTitle').focus({preventScroll:true});window.scrollTo(0,0);}
  $('try').onclick=()=>{
   if(running||(record().mission===2&&playMode==='story'))return;
   stopAudio();stopAnimation();running=true;progress=0;update();
@@ -209,14 +214,22 @@
  $('next').onclick=()=>{
   if($('next').disabled)return;
   if(step===3){record().completed=true;save();location.hash='';return;}
+  pageScroll[current.id+'-'+step]=window.scrollY;
   step++;render();$('storyTitle').focus({preventScroll:true});window.scrollTo(0,0);
  };
- $('previous').onclick=()=>{if(step>0){step--;render();$('storyTitle').focus({preventScroll:true});window.scrollTo(0,0);}};
+ $('previous').onclick=()=>{if(step>0){pageScroll[current.id+'-'+step]=window.scrollY;step--;render();$('storyTitle').focus({preventScroll:true});requestAnimationFrame(()=>window.scrollTo(0,pageScroll[current.id+'-'+step]||0));}};
  $('back').onclick=()=>{location.hash='';};
  $('restart').onclick=()=>{const old=record();records[current.id]={guess:null,trials:[],note:old.note,completed:old.completed,mission:0};step=0;value=0;playMode='story';challengeTarget=-1;challengeCount=0;challengeSolved=false;save();render();window.scrollTo(0,0);};
  $('age').onchange=()=>{if(current){prompts();if(step===3)speak([$('age').value]);}};
  $('note').oninput=()=>{record().note=$('note').value;save();};
  window.addEventListener('hashchange',route);window.addEventListener('pagehide',stop);
+ if(window.top!==window.self){
+  document.documentElement.classList.add('embedded');
+  window.ScienceApp={home(){location.hash='';},leave:stop,
+   catalog:()=>ScienceBooks.map(b=>({id:b.id,title:b.title,meta:b.topic})),
+   open(id){location.hash=id;}};
+  document.addEventListener('keydown',e=>{if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='f'||e.key==='F')&&!e.target.matches('input,textarea,select')&&window.parent.togglePoetryFullscreen){e.preventDefault();window.parent.togglePoetryFullscreen();}});
+ }
  window.addEventListener('pageshow',event=>{if(event.persisted&&current)render(false);});
  window.addEventListener('scienceartready',draw);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAudio();stopAnimation();if(current){update();draw();}}});

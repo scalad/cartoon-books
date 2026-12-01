@@ -22,6 +22,7 @@
     <script defer src="hanzi-core.js"></script>
     <script defer src="hanzi-art.js"></script>
     <script defer src="hanzi-play.js"></script>
+    <script defer src="hanzi-audio-data.js"></script>
     <link rel="stylesheet" href="learning-games.css">
     <script defer src="learning-games.js"></script>
     <script defer src="hanzi.js"></script>
@@ -39,7 +40,17 @@
         </div>
     </header>
     <div id="storage-warning" class="storage-warning" role="status" hidden></div>
-    <main id="app" tabindex="-1"></main>
+    <main id="app" tabindex="-1">
+        <div id="library-view"></div>
+        <dialog id="story-dialog" class="story-dialog" aria-labelledby="story-title">
+            <header class="story-dialog-toolbar">
+                <div class="story-dialog-heading"><h1 id="story-title"></h1><div id="story-progress" class="story-progress"></div></div>
+                <button class="secondary" data-action="pause" aria-label="关闭汉字详情">关闭 ×</button>
+            </header>
+            <div id="story-content" tabindex="-1"></div>
+            <footer id="story-footer" class="story-dialog-footer"></footer>
+        </dialog>
+    </main>
     <footer class="island-footer"><span class="footer-leaf" aria-hidden="true">◇</span> 不赶路，一起发现汉字的美好 <span aria-hidden="true">◇</span></footer>
     <div id="notice" class="notice" role="status" hidden></div>
     <dialog id="parent-dialog" aria-labelledby="dialog-title"></dialog>

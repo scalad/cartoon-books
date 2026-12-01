@@ -1,4 +1,10 @@
 const BookRetell = (() => {
+    // 平板内置浏览器往往内核较旧，这里只使用 Chrome 80 级别可用的 API。
+    function replaceChildren(node, children) {
+        node.textContent = '';
+        node.append(...children);
+    }
+
     const pilots = {
         '116_小妖怪上幼儿园': {
             files: ['03.jpg', '07.jpg', '11.jpg'],
@@ -26,12 +32,12 @@ const BookRetell = (() => {
             preschool: ['指一指图里的人、动物或物品。你看见了什么？', '看着图说一说：先看到什么，后来呢？可以用动作演一演。'],
             primary: ['按书中顺序，用“先、接着、最后”介绍这些画面。', '挑一张你最喜欢的图，找出细节，说说它与前后画面有什么联系。'],
             // Page order is known; unseen source books may be nonfiction, so do not invent plots.
-            images: [allImages[0], allImages[Math.floor(allImages.length/2)], allImages.at(-1)],
+            images: [allImages[0], allImages[Math.floor(allImages.length/2)], allImages[allImages.length - 1]],
             pool: allImages.length > 5 ? allImages.slice(1,-1) : allImages,
         };
-        if (!Object.hasOwn(pilots, book.folder)) return generic;
+        if (!Object.prototype.hasOwnProperty.call(pilots, book.folder)) return generic;
         const pilot = pilots[book.folder];
-        const positions = pilot.files.map(file => book.images.findIndex(image => image.file.split('/').at(-1) === file));
+        const positions = pilot.files.map(file => book.images.findIndex(image => image.file.split('/').pop() === file));
         if (positions.some((position, index) => position < 0 || (index > 0 && position <= positions[index - 1]))) return generic;
         return { ...pilot, title: book.title, images: positions.map(index => book.images[index].file) };
     }
@@ -68,7 +74,7 @@ const BookRetell = (() => {
             for (const button of ageButtons) {
                 button.setAttribute('aria-pressed', String(button.dataset.retellAge === age));
             }
-            prompts.replaceChildren(...session.activity[age].map(prompt => {
+            replaceChildren(prompts, session.activity[age].map(prompt => {
                 const item = document.createElement('li');
                 item.textContent = prompt;
                 return item;
@@ -119,7 +125,7 @@ const BookRetell = (() => {
                 const settle = failed => {
                     if (session !== attempt) return;
                     attempt.loading--;
-                    attempt.failed ||= failed;
+                    attempt.failed = attempt.failed || failed;
                     if (attempt.failed) status.textContent = '原书插图暂时无法读取。可以返回绘本，或点「重新排列」重试。';
                     else if (!attempt.loading) status.textContent = '点一下选图，再点已选的图可以撤回。';
                     renderSelection();
@@ -130,7 +136,7 @@ const BookRetell = (() => {
                 return { file, button, badge };
             });
             attempt.cards = cards;
-            grid.replaceChildren(...cards.map(card => card.button));
+            replaceChildren(grid, cards.map(card => card.button));
             renderSelection();
         }
 
@@ -180,7 +186,7 @@ const BookRetell = (() => {
         dialog.addEventListener('close', () => {
             if (dialog.open) return;
             session = null;
-            grid.replaceChildren();
+            replaceChildren(grid, []);
         });
 
         return {

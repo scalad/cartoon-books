@@ -5,7 +5,7 @@ scienceGarden.onload = () => window.dispatchEvent(new Event('scienceartready'));
 // Canvas is reserved for the moving experiment; story pages use the original painted illustrations.
 function drawScienceScene(canvas, book, setting, progress, mission, completed) {
  const c=canvas.getContext('2d'), W=900,H=600;
- const rect=(x,y,w,h,color,r=12)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
+ const rect=(x,y,w,h,color,r=12)=>{c.fillStyle=color;c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();c.fill();};
  const ellipse=(x,y,rx,ry,color)=>{c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill();};
  const line=(points,color,width=3)=>{c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();};
  const label=(t,x,y,size=23,color='#594d37')=>{c.font=`${size}px "KaiTi","Microsoft YaHei",sans-serif`;c.fillStyle=color;c.fillText(t,x,y);};

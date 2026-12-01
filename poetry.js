@@ -7,9 +7,17 @@ document.documentElement.classList.add('embedded');
 const $ = id => document.getElementById(id);
 const labels = {new: '未学习', learning: '学习中', recited: '能背', mastered: '熟练'};
 let poems = [], current = null, pool = [], selectedLine = 0, hiddenCount = 0, revealing = false;
+let libraryScrollY = 0;
+document.addEventListener('click', event => {
+    if (event.isTrusted && window.parent !== window && window.parent.enterDefaultFullscreen && !event.target.closest('[onclick*="Fullscreen"]')) window.parent.enterDefaultFullscreen();
+}, {capture:true, once:true});
 let progress = {}, noticeTimer, audioTimer, audioGeneration = 0, playing = false, singleLine = false, sequenceStart = 0;
 const audio = $('narration');
 const poemGames = LearningGames.create();
+window.PoetryApp = {
+    catalog: () => poems.map(p => ({id: p.id, title: p.title, meta: `${p.dynasty} · ${p.author}`})),
+    open: id => { location.hash = id; }
+};
 for (const mode of ['listen','order']) $('poem-' + mode + '-game').onclick = () => {
     if (!current) return;
     stopAudio();
@@ -184,9 +192,12 @@ function renderGrade() {
     document.querySelectorAll('[data-grade]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.grade === statusOf(current))));
 }
 function openPoem(poem) {
+    if (!current) libraryScrollY = window.scrollY;
+    if (window.parent !== window && window.parent.enterDefaultFullscreen) window.parent.enterDefaultFullscreen();
     stopAudio();
     if (current !== poem) resetScene();
     current = poem;
+    try { if (window.parent !== window && window.parent.embeddedOpened) window.parent.embeddedOpened('poetry', poem.id); } catch {}
     selectedLine = 0;
     hiddenCount = 0;
     revealing = false;
@@ -225,11 +236,13 @@ function route() {
         if (poem !== current) openPoem(poem);
     } else {
         stopAudio(); current = null;
+        try { if (window.parent !== window && window.parent.embeddedOpened) window.parent.embeddedOpened('poetry', null); } catch {}
         resetScene();
         $('study').hidden = true;
         $('library').hidden = false;
         document.title = '古诗背诵 · 阅读世界';
         renderLibrary();
+        requestAnimationFrame(() => window.scrollTo(0, libraryScrollY));
         if (id) notify('没有找到这首诗，已返回诗库。');
     }
 }

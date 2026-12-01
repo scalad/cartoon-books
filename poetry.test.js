@@ -117,7 +117,9 @@ test('opening and switching poems starts full narration once and returning stops
     const context = vm.createContext({
         $: id => elements[id] || (elements[id] = {value: '', setAttribute() {}, removeAttribute() {}, focus() {}}),
         poems, pool: poems, current: null, progress: {}, selectedLine: 0, hiddenCount: 0, revealing: false,
-        location, document: {}, window: {scrollTo() {}}, nextScene: {removeAttribute() {}},
+        location, document: {}, libraryScrollY: 0,
+        window: {scrollY: 640, parent: {}, scrollTo(x, y) {this.scrollY = y;}},
+        requestAnimationFrame(callback) {callback();}, nextScene: {removeAttribute() {}},
         stopAudio() {stops++;}, startAudio(single) {starts.push({single, id: context.current.id});},
         save() {}, resetScene() {}, sceneImage: () => '', renderLines() {}, highlightLine() {}, renderGrade() {}, renderLibrary() {}, notify() {}
     });
@@ -135,6 +137,7 @@ test('opening and switching poems starts full narration once and returning stops
     context.route();
     assert.equal(context.current, null);
     assert.equal(elements.library.hidden, false);
+    assert.equal(context.window.scrollY, 640);
     assert.equal(stops, 3);
 });
 
@@ -467,5 +470,46 @@ test('page script parses and homepage embeds the poetry tab', () => {
     assert.doesNotThrow(() => new vm.Script(fs.readFileSync(path.join(__dirname, 'poetry.js'), 'utf8')));
     const index = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
     assert.match(index, /data-mode="poetry" onclick="setPoetryView\(true\)"/);
-    assert.match(index, /frame\.src = 'poetry\.html'/);
+    assert.match(index, /poetry: \{ frame: '#poetryFrame', src: 'poetry\.html'/);
+});
+
+test('homepage book cards keep fixed cover space without vertical scroll animations', () => {
+    const index = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+    const cardRule = index.match(/\.book-card \{([^}]+)\}/)[1];
+    const hoverRule = index.match(/\.book-card:hover \{([^}]+)\}/)[1];
+    assert.doesNotMatch(cardRule, /animation:|transition: all/);
+    assert.doesNotMatch(hoverRule, /transform:/);
+    assert.match(index, /html \{[^}]*overflow: hidden;[^}]*overscroll-behavior-y: none;/);
+    assert.match(index, /\.card-cover \{ position: absolute;/);
+    assert.match(index, /\.card-cover-wrapper \{[^}]*flex-shrink: 0/);
+    assert.match(index, /class="card-cover"[^>]*width="3" height="4"/);
+    const append = index.slice(index.indexOf('function appendGridBatch()'), index.indexOf('function fillGridToViewport()'));
+    assert.doesNotMatch(append, /scrollTo|scrollIntoView|innerHTML\s*=/);
+});
+
+test('homepage uses an isolated scroller for layout, lazy loading and return position', () => {
+    const index = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+    assert.match(index, /\.main-content \{ position: fixed;[^}]*overflow-y: auto;/);
+    assert.doesNotMatch(index, /window\.scrollY|window\.scrollTo/);
+    assert.equal((index.match(/root: \$\('\.main-content'\)/g) || []).length, 2);
+    const scroller = {scrollTop: 0, clientHeight: 600, getBoundingClientRect: () => ({bottom: 600})};
+    let sentinelTop = 1200, appended = 0;
+    const sentinel = {getBoundingClientRect: () => ({top: sentinelTop})};
+    const context = vm.createContext({
+        $: selector => selector === '.main-content' ? scroller : sentinel,
+        libraryScrollY: 720, GRID_PRELOAD_PX: 800,
+        requestAnimationFrame: callback => callback(),
+        appendGridBatch: () => {appended++; sentinelTop = 2000; return true;}
+    });
+    vm.runInContext(index.slice(index.indexOf('function restoreLibraryScroll()'), index.indexOf('function openBook(')), context);
+    context.restoreLibraryScroll();
+    assert.equal(scroller.scrollTop, 720);
+    vm.runInContext(index.slice(index.indexOf('function fillGridToViewport()'), index.indexOf('function setupGridSentinel()')), context);
+    scroller.clientHeight = 0;
+    context.fillGridToViewport();
+    assert.equal(appended, 0);
+    scroller.clientHeight = 600;
+    context.fillGridToViewport();
+    assert.equal(appended, 1);
+    assert.equal(scroller.scrollTop, 720);
 });

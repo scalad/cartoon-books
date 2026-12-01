@@ -90,11 +90,11 @@
 
 /* ======================== 基础样式 ======================== */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+html { height: 100%; overflow: hidden; overscroll-behavior-y: none; -webkit-font-smoothing: antialiased; }
 body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     background: var(--bg-primary); color: var(--text-primary);
-    line-height: 1.6; min-height: 100vh;
+    line-height: 1.6; height: 100%; overflow: hidden;
     transition: background 0.4s ease, color 0.3s ease;
 }
 a { color: inherit; text-decoration: none; cursor: pointer; }
@@ -162,20 +162,27 @@ button { font-family: inherit; border: none; background: none; cursor: pointer; 
 .theme-dot.sepia { background: #f5efe6; }
 
 /* ======================== 主内容 ======================== */
-.main-content { padding-top: 70px; min-height: 100vh; }
+.main-content { position: fixed; top: 0; right: 0; bottom: 0; left: 0; padding-top: 70px;
+    overflow-y: auto; overscroll-behavior-y: none; -webkit-overflow-scrolling: touch; }
 .poetry-frame { display: none; position: fixed; top: 58px; left: 0; width: 100%; height: calc(100% - 58px); border: 0; background: var(--bg-primary); }
 body.poetry-view { overflow: hidden; }
 body.poetry-view .poetry-frame { display: block; }
-body.poetry-view .main-content, body.poetry-view #favNavBtn, body.poetry-view #recentNavBtn, body.poetry-view #historyNavBtn { display: none; }
+body.poetry-view .main-content, body.poetry-view #recentNavBtn { display: none; }
 body.poetry-view .nav-search { visibility: hidden; }
 #poetryFullscreenBtn { display: none; }
 body.poetry-view #poetryFullscreenBtn { display: inline-flex; }
 .hanzi-frame { display: none; position: fixed; top: 58px; left: 0; width: 100%; height: calc(100% - 58px); border: 0; background: var(--bg-primary); }
 body.hanzi-view { overflow: hidden; }
 body.hanzi-view .hanzi-frame { display: block; }
-body.hanzi-view .main-content, body.hanzi-view #favNavBtn, body.hanzi-view #recentNavBtn, body.hanzi-view #historyNavBtn { display: none; }
+body.hanzi-view .main-content, body.hanzi-view #recentNavBtn { display: none; }
 body.hanzi-view .nav-search { visibility: hidden; }
 body.hanzi-view #poetryFullscreenBtn { display: inline-flex; }
+.science-frame { display: none; position: fixed; top: 58px; left: 0; width: 100%; height: calc(100% - 58px); border: 0; background: var(--bg-primary); }
+body.science-view { overflow: hidden; }
+body.science-view .science-frame { display: block; }
+body.science-view .main-content, body.science-view #recentNavBtn { display: none; }
+body.science-view .nav-search { visibility: hidden; }
+body.science-view #poetryFullscreenBtn { display: inline-flex; }
 .container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
 
 .hero-section { padding: 18px 0 14px; text-align: center; }
@@ -225,13 +232,12 @@ body.hanzi-view #poetryFullscreenBtn { display: inline-flex; }
 
 /* 绘本卡 */
 .book-card { background: var(--bg-card); border-radius: 12px; overflow: hidden;
-    box-shadow: var(--shadow-sm); transition: all 0.25s ease; cursor: pointer;
-    display: flex; flex-direction: column; animation: cardIn 0.3s ease both; }
+    box-shadow: var(--shadow-sm); transition: box-shadow 0.25s ease; cursor: pointer;
+    display: flex; flex-direction: column; }
 @keyframes cardIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-.book-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
-.card-cover-wrapper { position: relative; aspect-ratio: 3/4; overflow: hidden; background: var(--tag-bg); }
-.card-cover { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
-.book-card:hover .card-cover { transform: scale(1.04); }
+.book-card:hover { box-shadow: var(--shadow-md); }
+.card-cover-wrapper { position: relative; aspect-ratio: 3/4; flex-shrink: 0; overflow: hidden; background: var(--tag-bg); }
+.card-cover { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .card-fav-btn { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px;
     border-radius: 50%; background: rgba(255,255,255,0.9); color: #e74c3c; font-size: 14px;
     display: flex; align-items: center; justify-content: center; transition: transform 0.2s ease; }
@@ -251,7 +257,7 @@ body.hanzi-view #poetryFullscreenBtn { display: inline-flex; }
     display: flex; flex-direction: column; animation: cardIn 0.3s ease both; }
 .video-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 .video-thumb-wrapper { position: relative; aspect-ratio: 16/9; background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%); overflow: hidden; }
-.video-thumb { width: 100%; height: 100%; object-fit: cover; background: #0d0d0d; display: block; }
+.video-thumb { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; background: #0d0d0d; display: block; }
 .video-card:hover .video-thumb { opacity: 0.86; }
 @supports not (aspect-ratio: 1 / 1) {
     .card-cover-wrapper { height: 0; padding-top: 133.33%; }
@@ -451,6 +457,8 @@ body.hanzi-view #poetryFullscreenBtn { display: inline-flex; }
 .history-item-meta { display: flex; flex-wrap: wrap; gap: 5px; font-size: 11px; color: var(--text-secondary); }
 .history-item-meta span { background: var(--tag-bg); border-radius: 8px; padding: 1px 7px; }
 .history-empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-secondary); gap: 8px; text-align: center; padding: 20px; }
+.embedded-fav-current { border-style: dashed; border-color: var(--accent); background: var(--accent-light); }
+.embedded-fav-current + .history-empty { height: auto; }
 
 /* Toast */
 .toast-container { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
@@ -476,7 +484,7 @@ body.hanzi-view #poetryFullscreenBtn { display: inline-flex; }
     .nav-brand h1 { font-size: 15px; }
     .nav-center { padding: 0 8px; }
     .main-content { padding-top: 64px; }
-    .poetry-frame, .hanzi-frame { top: 54px; height: calc(100% - 54px); }
+    .poetry-frame, .hanzi-frame, .science-frame { top: 54px; height: calc(100% - 54px); }
     .hero-title { font-size: 18px; }
     .hero-subtitle { font-size: 12px; }
     .videos-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
@@ -496,8 +504,8 @@ body.hanzi-view #poetryFullscreenBtn { display: inline-flex; }
     .nav-center { flex-basis: 100%; order: 3; padding: 0; }
     .nav-search { max-width: none; }
     .main-content { padding-top: 105px; }
-    body.poetry-view .nav-center, body.hanzi-view .nav-center { display: none; }
-    body.poetry-view .navbar, body.hanzi-view .navbar { height: 54px; }
+    body.poetry-view .nav-center, body.hanzi-view .nav-center, body.science-view .nav-center { display: none; }
+    body.poetry-view .navbar, body.hanzi-view .navbar, body.science-view .navbar { height: 54px; }
     .filter-bar { flex-direction: column; align-items: stretch; }
     .filter-left { justify-content: flex-start; }
     .sort-options { justify-content: flex-start; }
@@ -513,6 +521,43 @@ body.hanzi-view #poetryFullscreenBtn { display: inline-flex; }
     .nav-btn { width: 27px; }
 }
 </style>
+<script>
+// 启动看门狗：旧版平板浏览器脚本报错或数据请求卡住时，不能永远停在“正在加载数据...”
+(function () {
+    var ready = false;
+    window.__appReady = function () { ready = true; };
+    function overlayText() {
+        var overlay = document.getElementById('loadingOverlay');
+        if (!overlay || overlay.classList.contains('hidden')) return null;
+        return overlay.querySelector('.loading-text');
+    }
+    function report(reason) {
+        var node = overlayText();
+        if (!node || node.getAttribute('data-reported')) return;
+        node.setAttribute('data-reported', '1');
+        node.textContent = '加载失败：' + reason;
+        var tip = document.createElement('div');
+        tip.style.cssText = 'margin-top:10px;font-size:12px;color:#9b9590;max-width:80%;margin-left:auto;margin-right:auto';
+        tip.textContent = '如果平板反复出现，请把这条提示告诉维护者（多见于平板浏览器版本过旧或网络不稳定）。';
+        var retry = document.createElement('button');
+        retry.textContent = '重新加载';
+        retry.style.cssText = 'margin-top:12px;padding:8px 20px;border-radius:8px;border:none;background:#e8723c;color:#fff;font-size:14px;';
+        retry.onclick = function () { location.reload(); };
+        node.appendChild(tip);
+        node.appendChild(document.createElement('br'));
+        node.appendChild(retry);
+    }
+    window.addEventListener('error', function (event) {
+        if (!ready && event && event.message) report(event.message);
+    }, true);
+    window.addEventListener('unhandledrejection', function () {
+        if (!ready) report('数据请求没有完成，可能是网络中断');
+    });
+    setTimeout(function () {
+        if (!ready) report('等待时间过长，请确认平板和电脑连接同一个 Wi-Fi 后再试');
+    }, 25000);
+})();
+</script>
 </head>
 <body data-theme="light" data-mode="books">
 
@@ -533,7 +578,7 @@ body.hanzi-view #poetryFullscreenBtn { display: inline-flex; }
         <button class="mode-tab" data-mode="videos" onclick="switchMode('videos')">🎬 视频</button>
         <button class="mode-tab" data-mode="poetry" onclick="setPoetryView(true)">📜 古诗</button>
         <button class="mode-tab" data-mode="hanzi" onclick="setHanziView(true)">汉字</button>
-        <a class="mode-tab" href="science.html">科学绘本</a>
+        <button class="mode-tab" data-mode="science" onclick="setScienceView(true)">科学绘本</button>
     </div>
     <div class="nav-center">
         <div class="nav-search">
@@ -590,6 +635,7 @@ body.hanzi-view #poetryFullscreenBtn { display: inline-flex; }
 </main>
 <iframe class="poetry-frame" id="poetryFrame" title="古诗背诵"></iframe>
 <iframe class="hanzi-frame" id="hanziFrame" title="汉字奇遇岛"></iframe>
+<iframe class="science-frame" id="scienceFrame" title="科学绘本"></iframe>
 
 <!-- 历史面板 -->
 <div class="history-panel-overlay" id="historyPanelOverlay" onclick="onHistoryOverlayClick(event)">
@@ -777,11 +823,22 @@ function showToast(msg, dur=2000) {
 // ============================================
 // 数据加载
 // ============================================
+function fetchJSON(url, timeoutMs) {
+    // 平板 Wi-Fi 或代理偶尔会卡住请求，超时后报错而不是永远转圈
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs || 30000) : 0;
+    return fetch(url, controller ? { signal: controller.signal } : undefined)
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(data => { if (timer) clearTimeout(timer); return data; },
+              err => { if (timer) clearTimeout(timer); throw err; });
+}
+
 async function fetchDataApi() {
     const errs = [];
+    const describe = (label, e) => label + ':' + (e && e.name === 'AbortError' ? '请求超时' : (e && e.message) || '加载失败');
     const [booksRes, videosRes] = await Promise.allSettled([
-        fetch('books.json').then(r => r.ok ? r.json() : null).catch(e => { errs.push('books:' + e.message); return null; }),
-        fetch('videos.json').then(r => r.ok ? r.json() : null).catch(e => { errs.push('videos:' + e.message); return null; }),
+        fetchJSON('books.json').catch(e => { errs.push(describe('books', e)); return null; }),
+        fetchJSON('videos.json').catch(e => { errs.push(describe('videos', e)); return null; }),
     ]);
 
     const booksData = booksRes.status === 'fulfilled' ? booksRes.value : null;
@@ -796,7 +853,9 @@ async function fetchDataApi() {
         state.videoSeriesList = Object.keys(videosData.series || {}).sort();
     }
 
-    if (!booksData && !videosData) throw new Error('books.json 和 videos.json 都加载失败');
+    if (!booksData && !videosData) {
+        throw new Error('绘本和视频数据都加载失败' + (errs.length ? '（' + errs.join('；') + '）' : ''));
+    }
     return { booksData, videosData, errs };
 }
 
@@ -813,11 +872,13 @@ async function loadAllData() {
         hideLoading();
     } catch(e) {
         console.error('Load failed:', e);
+        if (window.__appReady) window.__appReady();
         $('#loadingOverlay').innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-secondary)"><p style="font-size:18px;margin-bottom:10px">❌ 加载失败</p><small>' + escapeHtml(e.message) + '</small><br><br><button onclick="location.reload()" style="padding:8px 20px;border-radius:8px;border:none;background:var(--accent);color:white;cursor:pointer;">重新加载</button></div>';
     }
 }
 
 function hideLoading() {
+    if (window.__appReady) window.__appReady();
     setTimeout(() => {
         $('#loadingOverlay').classList.add('hidden');
         setTimeout(() => $('#loadingOverlay').style.display = 'none', 400);
@@ -827,41 +888,40 @@ function hideLoading() {
 // ============================================
 // 模式切换
 // ============================================
-function setPoetryView(on) {
-    if (on && document.body.classList.contains('hanzi-view')) setHanziView(false);
-    document.body.classList.toggle('poetry-view', on);
-    localStorage.setItem('pb_view', on ? 'poetry' : '');
-    $$('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === (on ? 'poetry' : state.mode)));
-    const frame = $('#poetryFrame');
+const EMBEDDED_VIEWS = {
+    poetry: { frame: '#poetryFrame', src: 'poetry.html', app: 'PoetryApp', label: '古诗', leave: win => win.stopAudio?.() },
+    hanzi: { frame: '#hanziFrame', src: 'hanzi.html', app: 'HanziApp', label: '汉字故事', leave: win => win.HanziApp?.leave() },
+    science: { frame: '#scienceFrame', src: 'science.html', app: 'ScienceApp', label: '科学绘本', leave: win => win.ScienceApp?.leave() }
+};
+function activeEmbeddedView() {
+    return Object.keys(EMBEDDED_VIEWS).find(name => document.body.classList.contains(name + '-view'));
+}
+function setEmbeddedView(name, on) {
+    if (on) enterDefaultFullscreen();
+    if (on) Object.keys(EMBEDDED_VIEWS).forEach(other => { if (other !== name && document.body.classList.contains(other + '-view')) setEmbeddedView(other, false); });
+    document.body.classList.toggle(name + '-view', on);
+    localStorage.setItem('pb_view', on ? name : '');
+    $$('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === (on ? name : state.mode)));
+    const view = EMBEDDED_VIEWS[name], frame = $(view.frame);
     if (on) {
         closeHistoryPanel();
         if ($('#playerView').classList.contains('active')) closePlayer();
         if ($('#videoPlayerView').classList.contains('active')) closeVideoPlayer();
-        if (!frame.getAttribute('src')) frame.src = 'poetry.html';
+        if (!frame.getAttribute('src')) frame.src = view.src;
+        updateEmbeddedBadges(name);
     } else {
-        frame.contentWindow?.stopAudio?.();
+        if (frame.contentWindow) view.leave(frame.contentWindow);
+        if (!activeEmbeddedView()) { closeHistoryPanel(); updateFavBadge(); updateStatsUI(); fillGridToViewport(); }
     }
 }
-
-function setHanziView(on) {
-    if (on && document.body.classList.contains('poetry-view')) setPoetryView(false);
-    document.body.classList.toggle('hanzi-view', on);
-    localStorage.setItem('pb_view', on ? 'hanzi' : '');
-    $$('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === (on ? 'hanzi' : state.mode)));
-    const frame = $('#hanziFrame');
-    if (on) {
-        closeHistoryPanel();
-        if ($('#playerView').classList.contains('active')) closePlayer();
-        if ($('#videoPlayerView').classList.contains('active')) closeVideoPlayer();
-        if (!frame.getAttribute('src')) frame.src = 'hanzi.html';
-    } else {
-        frame.contentWindow?.HanziApp?.leave();
-    }
-}
+function setPoetryView(on) { setEmbeddedView('poetry', on); }
+function setHanziView(on) { setEmbeddedView('hanzi', on); }
+function setScienceView(on) { setEmbeddedView('science', on); }
 
 function switchMode(mode) {
-    if (document.body.classList.contains('hanzi-view')) setHanziView(false);
-    if (document.body.classList.contains('poetry-view')) setPoetryView(false);
+    enterDefaultFullscreen();
+    const embedded = activeEmbeddedView();
+    if (embedded) setEmbeddedView(embedded, false);
     if (mode === state.mode) return;
     state.mode = mode;
     localStorage.setItem('pb_mode', mode);
@@ -932,6 +992,7 @@ function updateStatsUI() {
         if (watched > 0) { historyBadge.textContent = watched; historyBadge.style.display = ''; }
         else historyBadge.style.display = 'none';
     }
+    if (activeEmbeddedView()) updateEmbeddedBadges(activeEmbeddedView());
 }
 
 function migrateReadStatsFromProgress() {
@@ -1075,7 +1136,8 @@ function renderGrid(items, keepLoaded) {
     grid.innerHTML = gridCardsHtml(0, gridRender.shown);
     if (!keepLoaded) {
         const top = grid.getBoundingClientRect().top;
-        if (top < 0) window.scrollTo(0, window.scrollY + top - 80);
+        const scroller = $('.main-content');
+        if (top < 0) scroller.scrollTop += top - 80;
     }
     if (mode === 'videos') setupVideoThumbLazyLoad();
     setupGridSentinel();
@@ -1106,15 +1168,18 @@ function appendGridBatch() {
 
 // IntersectionObserver 只在进出视口时触发，追加后哨兵仍可见时需手动继续补
 function fillGridToViewport() {
+    const scroller = $('.main-content');
+    if (!scroller.clientHeight) return;
     const sentinel = $('#gridSentinel');
-    while (sentinel.getBoundingClientRect().top < window.innerHeight + GRID_PRELOAD_PX && appendGridBatch()) {}
+    const bottom = scroller.getBoundingClientRect().bottom;
+    while (sentinel.getBoundingClientRect().top < bottom + GRID_PRELOAD_PX && appendGridBatch()) {}
 }
 
 function setupGridSentinel() {
     if (gridSentinelObserver) return;
     gridSentinelObserver = new IntersectionObserver(entries => {
         if (entries.some(e => e.isIntersecting)) fillGridToViewport();
-    }, { rootMargin: `0px 0px ${GRID_PRELOAD_PX}px 0px` });
+    }, { root: $('.main-content'), rootMargin: `0px 0px ${GRID_PRELOAD_PX}px 0px` });
     gridSentinelObserver.observe($('#gridSentinel'));
 }
 
@@ -1126,9 +1191,9 @@ function bookCardHtml(book, idx) {
     const progressText = progress ? `${Math.min((progress.page || 0) + 1, book.pageCount)}/${book.pageCount}` : '';
     const coverUrl = encodePath(book.cover);
     return `
-        <div class="book-card" style="animation-delay:${Math.min(idx*0.02,0.4)}s" onclick="openBook('${book.folder}')">
+        <div class="book-card" onclick="openBook('${book.folder}')">
             <div class="card-cover-wrapper">
-                <img class="card-cover" src="${coverUrl}" alt="${escapeHtml(book.title)}" loading="lazy"
+                <img class="card-cover" src="${coverUrl}" alt="${escapeHtml(book.title)}" width="3" height="4" loading="lazy"
                      onerror="this.parentElement.innerHTML='<div style=&quot;display:flex;align-items:center;justify-content:center;height:100%;font-size:36px;color:var(--text-muted)&quot;>📖</div>'">
                 <button class="card-fav-btn ${isFav?'favorited':''}" onclick="event.stopPropagation();toggleFavorite('${book.folder}')" title="${isFav?'取消收藏':'添加收藏'}">${isFav?'❤️':'♡'}</button>
                 ${book.series && book.series !== '其他' ? `<span class="card-series-tag">${escapeHtml(book.series)}</span>` : ''}
@@ -1269,7 +1334,7 @@ function setupVideoThumbLazyLoad() {
                 videoThumbObserver.unobserve(entry.target);
             }
         });
-    }, { rootMargin: '200px' });
+    }, { root: $('.main-content'), rootMargin: '200px' });
     $$('.video-thumb-wrapper[data-video-src]').forEach(el => videoThumbObserver.observe(el));
 }
 
@@ -1328,7 +1393,17 @@ const CONTROLS_HIDE_DELAY = 5000;
 let immersiveTimer = null;
 const IMMERSIVE_DELAY = 5000;
 const retellDialog = $('#bookRetellDialog');
-const bookRetell = BookRetell.create(retellDialog, encodePath);
+// 平板浏览器较旧时 book-retell.js 可能加载失败，不能让它拖垮整个初始化
+let bookRetell;
+try {
+    // book-retell.js 用 const 声明 BookRetell，不属于 window 属性
+    bookRetell = typeof BookRetell !== 'undefined'
+        ? BookRetell.create(retellDialog, encodePath)
+        : { open() {}, close() {} };
+} catch (e) {
+    console.error('BookRetell init failed:', e);
+    bookRetell = { open() {}, close() {} };
+}
 let bookRetellActivity = null;
 let bookAudioFinished = false;
 
@@ -1352,12 +1427,17 @@ $('#retellNextBook').addEventListener('click', () => {
     if (next) openBook(next.folder);
 });
 
+let libraryScrollY = 0;
+function restoreLibraryScroll() {
+    requestAnimationFrame(() => { $('.main-content').scrollTop = libraryScrollY; });
+}
 function openBook(folder) {
     const book = state.books.find(b => b.folder === folder);
     if (!book) return;
+    if (!$('#playerView').classList.contains('active')) libraryScrollY = $('.main-content').scrollTop;
     bookRetell.close();
     state.currentBook = book;
-    bookRetellActivity = typeof retellDialog.showModal === 'function' ? BookRetell.forBook(book) : null;
+    bookRetellActivity = typeof retellDialog.showModal === 'function' && typeof BookRetell !== 'undefined' ? BookRetell.forBook(book) : null;
     bookAudioFinished = false;
     state.currentPageIndex = 0;
     state.recentRead = [folder].concat(state.recentRead.filter(f => f !== folder)).slice(0, 50);
@@ -1416,9 +1496,7 @@ function closePlayer() {
     document.body.style.overflow = '';
     saveReadingProgress();
     $('#pageStrip').innerHTML = '';
-    exitAnyFullscreen();
-    if (state.showRecentOnly) toggleRecentFilter();
-    if (state.showFavoritesOnly) toggleFavFilter();
+    restoreLibraryScroll();
 }
 
 // 缩略图条直接用原图，只保留当前页附近几张，避免移动端内存溢出
@@ -1608,7 +1686,9 @@ setInterval(() => { if ($('#playerView').classList.contains('active')) saveReadi
 // 视频播放器
 // ============================================
 const videoEl = () => $('#videoEl');
-const videoDiscovery = VideoDiscovery.create(videoEl(), $('#videoPlayerView'), advance => {
+const videoDiscovery = (window.VideoDiscovery || {
+    create() { return { reset() {}, close() {}, ended() {} }; }
+}).create(videoEl(), $('#videoPlayerView'), advance => {
     const next = getNextVideo();
     if (next && advance) openVideo(next.folder);
     return !!next;
@@ -1617,6 +1697,7 @@ const videoDiscovery = VideoDiscovery.create(videoEl(), $('#videoPlayerView'), a
 function openVideo(folder) {
     const v = state.videos.find(x => x.folder === folder);
     if (!v) return;
+    if (!$('#videoPlayerView').classList.contains('active')) libraryScrollY = $('.main-content').scrollTop;
     state.currentVideo = v;
     state.recentVideos = [folder].concat(state.recentVideos.filter(f => f !== folder)).slice(0, 50);
     localStorage.setItem('pb_recent_videos', JSON.stringify(state.recentVideos));
@@ -1669,14 +1750,12 @@ function openVideo(folder) {
         console.warn('[video play rejected]', err);
     });
 
-    // 触屏设备（尤其平板自带浏览器/WebView）自动全屏兼容性差，交给用户手动点全屏
-    if (!isCoarsePointer) requestVideoFullscreen();
+    enterDefaultFullscreen();
 }
 
 function closeVideoPlayer() {
     videoDiscovery.close();
     saveVideoProgress();
-    exitAnyFullscreen();
     const ve = videoEl();
     try { ve.pause(); ve.removeAttribute('src'); ve.load(); } catch (e) {}
     const pv = $('#videoPlayerView');
@@ -1685,9 +1764,7 @@ function closeVideoPlayer() {
     document.body.style.overflow = '';
     thumbJobsPaused = false;
     processThumbQueue();
-    if (state.showRecentOnly && state.mode === 'videos') toggleRecentFilter();
-    if (state.showFavoritesOnly && state.mode === 'videos') toggleFavFilter();
-    applyFilters(true);
+    restoreLibraryScroll();
 }
 
 function renderVideoPlaylist() {
@@ -1776,6 +1853,21 @@ videoEl()?.addEventListener('ratechange', () => { state.videoPlaybackRate = vide
 function isInFullscreen() {
     return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
 }
+function enterDefaultFullscreen() {
+    if (isInFullscreen()) return;
+    const root = document.documentElement;
+    const request = root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen;
+    if (!request) return;
+    try {
+        const result = request.call(root, { navigationUI: 'hide' });
+        if (result && result.catch) result.catch(() => {});
+    } catch (e) {}
+}
+document.addEventListener('click', function firstInteraction(event) {
+    if (!event.isTrusted) return;
+    document.removeEventListener('click', firstInteraction, true);
+    if (!event.target.closest('[onclick*="Fullscreen"]')) enterDefaultFullscreen();
+}, true);
 function requestVideoFullscreen() {
     if (isInFullscreen()) return;
     const pv = $('#videoPlayerView');
@@ -1891,12 +1983,13 @@ function updateVideoFavBtn() {
     else { btn.textContent = '♡'; btn.classList.remove('fav-active'); }
 }
 function updateFavBadge() {
+    if (activeEmbeddedView()) { updateEmbeddedBadges(activeEmbeddedView()); return; }
     const b = $('#favBadgeCount');
     const favs = getCurrentFavorites();
     if (favs.length > 0) { b.textContent = favs.length; b.style.display = ''; } else b.style.display = 'none';
     $('#favNavBtn').classList.toggle('active', state.showFavoritesOnly);
 }
-function toggleFavFilter() { state.showFavoritesOnly = !state.showFavoritesOnly; state.showRecentOnly = false; $('#favNavBtn').classList.toggle('active', state.showFavoritesOnly); $('#recentNavBtn').classList.toggle('active', false); applyFilters(); }
+function toggleFavFilter() { if (activeEmbeddedView()) { toggleEmbeddedPanel('favorites'); return; } state.showFavoritesOnly = !state.showFavoritesOnly; state.showRecentOnly = false; $('#favNavBtn').classList.toggle('active', state.showFavoritesOnly); $('#recentNavBtn').classList.toggle('active', false); applyFilters(); }
 function toggleRecentFilter() { state.showRecentOnly = !state.showRecentOnly; state.showFavoritesOnly = false; $('#recentNavBtn').classList.toggle('active', state.showRecentOnly); $('#favNavBtn').classList.toggle('active', false); applyFilters(); }
 
 // ============================================
@@ -1914,6 +2007,9 @@ function getHistoryItems() {
 }
 function renderHistoryPanel() {
     const container = $('#historyList'); if (!container) return;
+    const view = activeEmbeddedView();
+    if (view) { renderEmbeddedPanel(view); return; }
+    $('#historyPanelTitle').textContent = state.mode === 'books' ? '历史阅读' : '观看历史';
     const items = getHistoryItems();
     if (!items.length) {
         const tip = state.mode === 'books' ? '打开绘本后会自动记录进度和阅读次数' : '观看视频后会自动记录进度和观看次数';
@@ -1952,14 +2048,119 @@ function renderHistoryPanel() {
 }
 function openFromHistory(folder, kind) { closeHistoryPanel(); if (kind === 'video') openVideo(folder); else openBook(folder); }
 function toggleHistoryPanel() {
+    if (activeEmbeddedView()) { toggleEmbeddedPanel('history'); return; }
     const overlay = $('#historyPanelOverlay');
     const willShow = !overlay.classList.contains('show');
     overlay.classList.toggle('show', willShow);
     $('#historyNavBtn').classList.toggle('active', willShow);
     if (willShow) renderHistoryPanel();
 }
-function closeHistoryPanel() { $('#historyPanelOverlay').classList.remove('show'); $('#historyNavBtn').classList.remove('active'); }
+function closeHistoryPanel() {
+    $('#historyPanelOverlay').classList.remove('show');
+    $('#historyNavBtn').classList.remove('active');
+    if (activeEmbeddedView()) $('#favNavBtn').classList.remove('active');
+}
 function onHistoryOverlayClick(e) { if (e.target.id === 'historyPanelOverlay') closeHistoryPanel(); }
+
+// ============================================
+// 古诗 / 汉字 / 科学绘本的收藏与历史
+// ============================================
+function loadEmbeddedStore(key) {
+    try { const value = JSON.parse(localStorage.getItem(key) || '{}'); return value && typeof value === 'object' ? value : {}; }
+    catch (e) { return {}; }
+}
+const embeddedFavorites = loadEmbeddedStore('pb_embedded_favorites');
+const embeddedHistory = loadEmbeddedStore('pb_embedded_history');
+const embeddedCurrent = {};
+let embeddedPanelKind = 'history';
+function saveEmbeddedStore(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { showToast('记录暂时无法保存在浏览器中'); }
+}
+function embeddedCatalog(view) {
+    try {
+        const win = $(EMBEDDED_VIEWS[view].frame).contentWindow;
+        const app = win && win[EMBEDDED_VIEWS[view].app];
+        return app && app.catalog ? app.catalog() : [];
+    } catch (e) { return []; }
+}
+function setBadge(el, count) {
+    if (count > 0) { el.textContent = count; el.style.display = ''; } else el.style.display = 'none';
+}
+function updateEmbeddedBadges(view) {
+    setBadge($('#favBadgeCount'), (embeddedFavorites[view] || []).length);
+    setBadge($('#historyBadgeCount'), (embeddedHistory[view] || []).length);
+}
+function embeddedOpened(view, id) {
+    if (!EMBEDDED_VIEWS[view]) return;
+    embeddedCurrent[view] = id || null;
+    if (id) {
+        const list = embeddedHistory[view] || [];
+        const old = list.find(entry => entry.id === id);
+        embeddedHistory[view] = [{ id, at: Date.now(), count: (old ? old.count : 0) + 1 }]
+            .concat(list.filter(entry => entry.id !== id)).slice(0, 60);
+        saveEmbeddedStore('pb_embedded_history', embeddedHistory);
+    }
+    if (activeEmbeddedView() === view) {
+        updateEmbeddedBadges(view);
+        if ($('#historyPanelOverlay').classList.contains('show')) renderHistoryPanel();
+    }
+}
+function toggleEmbeddedFavorite(view, id) {
+    const list = embeddedFavorites[view] || [];
+    const on = !list.includes(id);
+    embeddedFavorites[view] = on ? list.concat(id) : list.filter(x => x !== id);
+    saveEmbeddedStore('pb_embedded_favorites', embeddedFavorites);
+    updateEmbeddedBadges(view);
+    renderHistoryPanel();
+    showToast(on ? '❤️ 已收藏' : '已取消收藏');
+}
+function toggleEmbeddedPanel(kind) {
+    const overlay = $('#historyPanelOverlay');
+    const willShow = !(overlay.classList.contains('show') && embeddedPanelKind === kind);
+    embeddedPanelKind = kind;
+    overlay.classList.toggle('show', willShow);
+    $('#favNavBtn').classList.toggle('active', willShow && kind === 'favorites');
+    $('#historyNavBtn').classList.toggle('active', willShow && kind === 'history');
+    if (willShow) renderHistoryPanel();
+}
+function renderEmbeddedPanel(view) {
+    const favorites = embeddedPanelKind === 'favorites';
+    const byId = {};
+    embeddedCatalog(view).forEach(item => { byId[item.id] = item; });
+    const favs = embeddedFavorites[view] || [];
+    const history = embeddedHistory[view] || [];
+    $('#historyPanelTitle').textContent = EMBEDDED_VIEWS[view].label + (favorites ? ' · 我的收藏' : ' · 历史阅读');
+    let html = '';
+    const current = byId[embeddedCurrent[view]];
+    if (favorites && current) {
+        const on = favs.includes(current.id);
+        html += `<button class="history-item embedded-fav-current${on ? ' on' : ''}" data-fav-toggle="${escapeHtml(current.id).replace(/"/g, '&quot;')}">
+            <div class="history-item-title">${on ? '❤️ 已收藏' : '♡ 收藏'}：${escapeHtml(current.title)}</div>
+            <div class="history-item-meta"><span>${on ? '再点一次取消收藏' : '正在看的这一项'}</span></div></button>`;
+    }
+    const entries = favorites ? favs.slice().reverse().map(id => history.find(h => h.id === id) || { id }) : history;
+    const rows = entries.filter(entry => byId[entry.id]).map(entry => {
+        const item = byId[entry.id];
+        const meta = [item.meta, entry.count ? `看过 ${entry.count} 次` : '', entry.at ? `最近 ${formatDateTime(entry.at)}` : ''].filter(Boolean);
+        return `<button class="history-item" data-open="${escapeHtml(entry.id).replace(/"/g, '&quot;')}">
+            <div class="history-item-title">${favorites ? '❤️ ' : ''}${escapeHtml(item.title)}</div>
+            <div class="history-item-meta">${meta.map(m => `<span>${escapeHtml(m)}</span>`).join('')}</div></button>`;
+    }).join('');
+    const tip = favorites ? (current ? '点上方按钮收藏正在看的内容' : '打开一项内容后，再点 ❤️ 就能收藏') : '打开内容后会自动记录';
+    $('#historyList').innerHTML = html + (rows || `<div class="history-empty"><div style="font-size:36px">${favorites ? '❤️' : '📚'}</div><div>${favorites ? '还没有收藏' : '还没有历史记录'}</div><small>${tip}</small></div>`);
+}
+$('#historyList').addEventListener('click', e => {
+    const view = activeEmbeddedView(); if (!view) return;
+    const toggle = e.target.closest('[data-fav-toggle]');
+    if (toggle) { toggleEmbeddedFavorite(view, toggle.dataset.favToggle); return; }
+    const open = e.target.closest('[data-open]'); if (!open) return;
+    closeHistoryPanel();
+    try {
+        const win = $(EMBEDDED_VIEWS[view].frame).contentWindow;
+        const app = win && win[EMBEDDED_VIEWS[view].app];
+        if (app && app.open) app.open(open.dataset.open);
+    } catch (err) { showToast('暂时打不开，请稍后再试'); }
+});
 
 // ============================================
 // 主题
@@ -1978,6 +2179,8 @@ function setTheme(theme) {
     }
     const hanziDoc = $('#hanziFrame')?.contentDocument;
     if (hanziDoc?.body) hanziDoc.body.dataset.theme = theme;
+    const scienceDoc = $('#scienceFrame')?.contentDocument;
+    if (scienceDoc?.body) scienceDoc.body.dataset.theme = theme;
     closeThemeMenu();
 }
 function toggleThemeMenu() { $('#themeDropdown').classList.toggle('show'); }
@@ -1993,9 +2196,13 @@ function goHome() {
         $('#hanziFrame').contentWindow?.HanziApp?.home();
         return;
     }
+    if (document.body.classList.contains('science-view')) {
+        $('#scienceFrame').contentWindow?.ScienceApp?.home();
+        return;
+    }
     if (document.body.classList.contains('poetry-view')) {
         const win = $('#poetryFrame').contentWindow;
-        if (win) { win.location.hash = ''; win.scrollTo(0, 0); }
+        if (win) win.location.hash = '';
         return;
     }
     state.activeSeriesFilter = 'all';
@@ -2011,7 +2218,7 @@ function goHome() {
     updateSeriesInputText();
     renderFilters();
     applyFilters();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    $('.main-content').scrollTo({ top: 0, behavior: 'smooth' });
 }
 function openRandomItem() {
     const pool = state.filtered.length ? state.filtered : getCurrentItems();
@@ -2027,7 +2234,7 @@ $('#searchInput')?.addEventListener('input', e => debouncedSearch(e.target.value
 document.addEventListener('keydown', e => {
     if (e.target.closest('.video-discovery')) return;
     if (retellDialog.open || (e.key === ' ' && $('#bookRetellEntry').contains(e.target))) return;
-    if (document.body.classList.contains('poetry-view') || document.body.classList.contains('hanzi-view')) {
+    if (activeEmbeddedView()) {
         if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches('input, textarea, select') && !e.target.isContentEditable && (e.key === 'f' || e.key === 'F')) {
             e.preventDefault();
             togglePoetryFullscreen();
@@ -2085,8 +2292,7 @@ document.addEventListener('keydown', e => {
     $('#randomUnitLabel').textContent = state.mode === 'books' ? '本' : '个';
     updateHeroText();
     updateSearchPlaceholder();
-    if (localStorage.getItem('pb_view') === 'poetry') setPoetryView(true);
-    if (localStorage.getItem('pb_view') === 'hanzi') setHanziView(true);
+    if (EMBEDDED_VIEWS[localStorage.getItem('pb_view')]) setEmbeddedView(localStorage.getItem('pb_view'), true);
     loadAllData();
 })();
 </script>

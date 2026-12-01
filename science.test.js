@@ -48,3 +48,10 @@ test('讲述分龄、科学来源和实验边界完整',()=>{
   assert.ok(b.controlHint.length>10&&b.explanation.length>30);
  }
 });
+test('首页在同一窗口内嵌科学绘本',()=>{
+ const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.match(index,/data-mode="science" onclick="setScienceView\(true\)"/);
+ assert.match(index,/science: \{ frame: '#scienceFrame', src: 'science\.html'/);
+ assert.doesNotMatch(index,/href="science\.html"/);
+ assert.doesNotThrow(()=>new vm.Script(fs.readFileSync(path.join(root,'science.js'),'utf8')));
+});

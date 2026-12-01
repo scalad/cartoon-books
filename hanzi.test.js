@@ -189,7 +189,7 @@ test('all module scripts parse and every lesson has three distinct local photogr
   assert.equal(assets.size,700,'300 original scenes and 400 unique covers; additional observation pictures intentionally reuse originals');
   const index = fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
   assert.match(index, /data-mode="hanzi" onclick="setHanziView\(true\)"/);
-  assert.match(index, /frame.src = 'hanzi.html'/);
+  assert.match(index, /hanzi: \{ frame: '#hanziFrame', src: 'hanzi\.html'/);
   assert.match(index, /HanziApp\?\.leave\(\)/);
 });
 
@@ -245,16 +245,16 @@ test('scene, gameplay and search filters intersect without moving or hiding avai
   assert.doesNotMatch(nodes['story-grid'].innerHTML,/disabled/);
 });
 
-test('every story can start out of order and switching an unfinished story requires confirmation', () => {
+test('every story starts directly and switching preserves completed learning records', () => {
   const source = fs.readFileSync(path.join(__dirname,'hanzi.js'),'utf8');
-  let confirmed = false, confirmations = 0, saves = 0;
+  let confirmations = 0, saves = 0;
   const routes = [];
   const context = {
     data: stateWithConsent(), lessons, C: core, play: require('./hanzi-play.js'),
     byId: id => lessons.find(lesson => lesson.id === id),
     ensureConsent: action => action(), syncStorage: () => true,
     save: () => { saves++; return true; }, navigate: page => routes.push(page),
-    window: { confirm: () => { confirmations++; return confirmed; } }
+    window: { confirm: () => { confirmations++; throw new Error('Story switching must not ask for confirmation'); } }
   };
   vm.createContext(context);
   vm.runInContext(source.slice(source.indexOf('function start('),source.indexOf('function evidence(')),context);
@@ -275,19 +275,145 @@ test('every story can start out of order and switching an unfinished story requi
   assert.equal(confirmations,0);
   assert.equal(JSON.stringify(context.data),original);
   const routeCount = routes.length;
-  context.start(lessons.at(-1).id);
-  assert.equal(confirmations,1);
-  assert.equal(routes.length,routeCount);
-  assert.equal(JSON.stringify(context.data),original);
-  confirmed = true;
   const completedBefore = JSON.stringify(context.data.completed), attemptsBefore = JSON.stringify(context.data.attempts);
   context.start(lessons.at(-1).id);
-  assert.equal(confirmations,2);
+  assert.equal(confirmations,0);
+  assert.equal(routes.length,routeCount+1);
   assert.equal(context.data.draft.lessonId,lessons.at(-1).id);
   assert.equal(context.data.draft.step,0);
   assert.equal(JSON.stringify(context.data.completed),completedBefore);
   assert.equal(JSON.stringify(context.data.attempts),attemptsBefore);
   assert.equal(routes.at(-1),'story');
+});
+
+test('story popup retains its background and scroll while steps scroll only inside the dialog', () => {
+  const source = fs.readFileSync(path.join(__dirname,'hanzi.js'),'utf8');
+  const html = fs.readFileSync(path.join(__dirname,'hanzi.html'),'utf8');
+  assert.match(html, /<main id="app"[\s\S]*id="library-view"[\s\S]*id="story-dialog"[\s\S]*id="story-content"[\s\S]*<\/main>/);
+  const classes = new Set(), renders = [], focused = [];
+  let taleUpdates = 0;
+  const opener = {isConnected:true,focus:() => focused.push('opener')};
+  const nodes = {
+    'story-dialog': {open:false,scrollTop:0,appendChild:() => {},showModal(){this.open=true;},close(){this.open=false;}},
+    'story-content': {textContent:'story',scrollTop:0,focus:() => focused.push('story')},
+    'story-footer': {textContent:'controls'},
+    'library-view': {querySelector:() => ({querySelector:() => ({})})},
+    app: {focus:() => focused.push('app')}, notice: {}
+  };
+  const win = {scrollY:1200,innerWidth:1000,scrollTo:(x,y) => {win.scrollY=y;}};
+  win.parent = win;
+  const context = {
+    page:'map',pageScroll:{},parentAccess:false,data:stateWithConsent(),dragIndex:null,touchDrag:null,
+    window:win,document:{activeElement:opener,documentElement:{clientWidth:985},querySelectorAll:() => [],body:{style:{},appendChild:() => {},classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)}}},
+    $:id=>nodes[id],stopAudio:()=>{},save:()=>true,render:()=>renders.push(context.page),soundButton:()=>{},renderTales:()=>taleUpdates++,
+    requestAnimationFrame:callback=>callback(),renderStory:()=>{},C:core,lessons
+  };
+  context.data.draft = draft({step:0});
+  vm.createContext(context);
+  vm.runInContext(source.slice(source.indexOf("let storyReturnPage ="),source.indexOf('function render()')),context);
+  vm.runInContext(source.slice(source.indexOf('function nextStep()'),source.indexOf('function renderCollection()')),context);
+  context.navigate('story');
+  assert.equal(nodes['story-dialog'].open,true);
+  assert.equal(win.scrollY,1200);
+  assert.equal(classes.has('story-open'),true);
+  assert.equal(context.document.body.style.paddingRight,'15px');
+  nodes['story-content'].scrollTop = 240;
+  context.nextStep();
+  assert.equal(context.data.draft.step,1);
+  assert.equal(nodes['story-content'].scrollTop,0);
+  assert.equal(win.scrollY,1200);
+  context.navigate('map');
+  assert.equal(nodes['story-dialog'].open,false);
+  assert.equal(nodes['story-content'].textContent,'');
+  assert.equal(classes.has('story-open'),false);
+  assert.equal(win.scrollY,1200);
+  assert.equal(taleUpdates,1);
+  assert.deepEqual(renders,['story']);
+  assert.equal(focused.at(-1),'opener');
+  context.page = 'collection'; win.scrollY = 700;
+  context.navigate('story'); context.navigate('collection');
+  assert.equal(context.page,'collection');
+  assert.equal(win.scrollY,700);
+  assert.deepEqual(renders,['story','story']);
+});
+
+test('local narration plays without system voices and stale or failed playback cannot unlock listening', async () => {
+  const source = fs.readFileSync(path.join(__dirname,'hanzi.js'),'utf8');
+  const clips = [], notices = [], status = {textContent:''};
+  let heard = 0, saves = 0;
+  class FakeAudio {
+    constructor(src) { this.src = src; clips.push(this); }
+    play() {
+      if (FakeAudio.rejectNext) { FakeAudio.rejectNext = false; return Promise.reject(new Error('Playback blocked')); }
+      return Promise.resolve();
+    }
+    pause() { this.paused = true; }
+    removeAttribute() { this.src = ''; }
+    load() { this.released = true; }
+  }
+  const context = {
+    Audio:FakeAudio,window:{HanziAudioSources:{'故事':'hanzi-audio/story.m4a','请找水。':'hanzi-audio/question.m4a'}},
+    data:stateWithConsent(),page:'story',speechToken:0,activeAudio:null,speaking:false,
+    discovery:{close:()=>{}},$:id=>id==='story-audio-status'?status:null,
+    save:()=>{saves++;return true;},soundButton:()=>{},notify:text=>notices.push(text),
+    byId:()=>({char:'水'}),renderStory:()=>{}
+  };
+  context.data.sound = false;
+  context.data.draft = draft({step:5,audioReady:false});
+  vm.createContext(context);
+  vm.runInContext(source.slice(source.indexOf('function audioStatus('),source.indexOf('function soundButton(')),context);
+  vm.runInContext(source.slice(source.indexOf('function playQuestion('),source.indexOf('function answer(')),context);
+  context.speak('故事',()=>heard++);
+  assert.equal(context.data.sound,true);
+  assert.equal(saves,1);
+  assert.equal(clips[0].src,'hanzi-audio/story.m4a');
+  const staleEnd = clips[0].onended;
+  context.playQuestion();
+  assert.equal(clips[0].paused,true);
+  assert.equal(clips[0].released,true);
+  staleEnd();
+  assert.equal(heard,0);
+  assert.equal(context.data.draft.audioReady,false);
+  clips[1].onerror();
+  assert.equal(context.data.draft.audioReady,false);
+  assert.equal(context.speaking,false);
+  assert.match(status.textContent,/播放失败/);
+  context.playQuestion();
+  clips[2].onended();
+  assert.equal(context.data.draft.audioReady,true);
+  context.playQuestion();
+  context.stopAudio();
+  assert.equal(clips[3].paused,true);
+  context.data.draft.audioReady = false;
+  FakeAudio.rejectNext = true;
+  context.playQuestion();
+  await Promise.resolve();
+  assert.equal(context.data.draft.audioReady,false);
+  assert.equal(context.speaking,false);
+  assert.match(status.textContent,/播放失败/);
+  context.speak('没有文件');
+  assert.match(notices.at(-1),/未就绪/);
+  await Promise.resolve();
+});
+
+test('every Hanzi narration and listening prompt has a local playable audio asset', () => {
+  const sources = vm.runInNewContext(fs.readFileSync(path.join(__dirname,'hanzi-audio-data.js'),'utf8')+';window.HanziAudioSources',{window:{}});
+  for (const lesson of lessons) {
+    for (const text of [`${lesson.partner}说：${lesson.mission}`,lesson.game.instruction,lesson.game.success,`这个字读${lesson.char}。${lesson.meaning}`,lesson.application,`${lesson.ending} ${lesson.cloze}`,`请找${lesson.char}。`,'看看这个字，哪幅图里有它？']) {
+      assert.match(sources[text],/^hanzi-audio\/[a-f0-9]{20}\.m4a$/);
+    }
+  }
+  for (const src of Object.values(sources)) {
+    const audio = fs.readFileSync(path.join(__dirname,src));
+    assert.ok(audio.length>1000,src);
+    assert.equal(audio.toString('ascii',4,8),'ftyp',src);
+  }
+  const html = fs.readFileSync(path.join(__dirname,'hanzi.html'),'utf8');
+  assert.match(html,/<script defer src="hanzi-audio-data.js"><\/script>/);
+  const css = fs.readFileSync(path.join(__dirname,'hanzi.css'),'utf8');
+  assert.match(css,/\.story-dialog\[open\]\{display:flex;flex-direction:column\}/);
+  assert.match(css,/#story-content\{[^}]*min-height:0;overflow-y:auto/);
+  assert.match(css,/\.story-dialog-footer\{flex-shrink:0/);
 });
 
 test('all stories have a concrete game and exactly one of ten scene categories', () => {
