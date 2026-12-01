@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>小小物理学家 · 阅读世界</title><link rel="stylesheet" href="science.css"><script src="science-data.js" defer></script><script src="science-art.js" defer></script><script src="science.js" defer></script></head>
+<body>
+<header class="topbar"><a href="index.html">← 阅读世界</a><strong>小禾的发现工坊</strong><label>故事提示 <select id="age"><option value="preschool">学龄前</option><option value="primary">小学低年级</option></select></label></header>
+<main>
+<section id="library">
+ <div class="intro"><div><p class="kicker">听一个故事 · 动手找答案</p><h1>小小物理学家</h1><p>和小禾一起，把“为什么”变成“我发现了！”</p></div><span class="shelf-note">会讲故事的<br>小小实验室</span></div>
+ <p id="collection" class="collection"></p><div id="books" class="books"></div><p class="library-hint">选一本，听小禾讲。通关后还能自由实验，抽一个新任务再玩。</p>
+ <details class="parent-note"><summary>给陪伴的大人</summary><p>每页都有故事朗读和操作提示，可随时暂停或重听。孩子可以自己点选；故事结束后，请给孩子一点讲述的时间。</p><p>实验是简化模型，真实结果会受材料和环境影响。观察记录只保存在当前浏览器；完成标记表示走完故事，不代表掌握知识。插图为 AI 生成，朗读为合成语音。</p></details>
+</section>
+<section id="reader" hidden aria-labelledby="storyTitle">
+ <div class="reader-nav"><button id="back">← 书架</button><div id="position" aria-label="阅读进度"></div><button id="restart">↻ 从头玩</button></div>
+ <div class="spread">
+  <div class="picture"><img id="illustration" alt="" width="1536" height="1024"><div id="playground" hidden><div class="stage-heading"><span>小禾的实验台</span><span id="delivery"></span></div><canvas id="scene" width="900" height="600" role="img"></canvas></div><div class="picture-caption"><span id="sceneCaption"></span><span aria-hidden="true">✦</span></div></div>
+  <div class="story">
+   <div class="story-heading"><p class="kicker" id="chapter"></p><button id="narrate" aria-label="朗读这一页">▶ 听故事</button></div>
+   <h1 id="storyTitle" tabindex="-1"></h1><p id="narrative" class="narrative"></p><p id="audioStatus" role="status" class="audio-status"></p>
+   <div id="prediction" hidden><h2>你觉得呢？</h2><div id="choices" class="choices"></div><p class="muted">猜想没有分数，试过才会有发现。</p></div>
+   <div id="lab" hidden>
+    <div class="mission"><span class="mission-star" aria-hidden="true">✦</span><div><span id="missionLabel" class="kicker">故事任务</span><h2 id="mission"></h2></div><button id="hint" aria-label="听任务提示">▶ 提示</button></div>
+    <div id="settings" class="settings" aria-label="选择实验设置"></div><button id="try" class="primary play-action">开始</button>
+    <button id="touchHelp" class="touch-help">▶ 听画面操作方法</button><p id="interaction" class="muted"></p>
+    <div id="playMore" class="play-more" hidden><p>故事完成了，实验还可以继续！</p><div><button id="freePlay">自由实验</button><button id="challenge">抽个新任务 ✦</button></div></div>
+    <p id="result" class="result" role="status"></p><details class="experiment-notes"><summary>我的观察手账</summary><ol id="observations"></ol><p id="controlHint" class="muted"></p></details>
+   </div>
+   <div id="reflection" hidden>
+    <div class="stamp">✦ 小小发现家</div><h2>现在，换你讲故事</h2><ul id="prompts"></ul><button id="readPrompts">▶ 听讲故事提示</button>
+    <details class="experiment-notes"><summary>留下一句我的发现</summary><label class="note-label" for="note">可以口述，也可以请大人记下来</label><textarea id="note" rows="3" maxlength="400" placeholder="我先……然后……我发现……"></textarea><ul id="reviewObservations"></ul></details>
+    <details class="parent-note"><summary>和大人接着玩</summary><p id="offline"></p><p id="explanation"></p><a id="source" target="_blank" rel="noopener">查看科学资料</a></details>
+   </div>
+   <p id="feedback" class="feedback" role="status"></p><div class="page-turn"><button id="previous">← 上一页</button><button id="next" class="primary">开始故事 →</button></div>
+  </div>
+ </div>
+</section>
+<p id="storageNotice" role="status" hidden>记录暂时无法保存在浏览器中，你可以继续探索。</p>
+</main><audio id="voice" preload="none"></audio></body></html>

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>📚 绘本世界 · 🎬 视频世界</title>
+<link rel="stylesheet" href="book-retell.css">
 <style>
 /* ======================== 主题变量 ======================== */
 :root {
@@ -488,7 +489,8 @@ body.hanzi-view #poetryFullscreenBtn { display: inline-flex; }
     .navbar { flex-wrap: wrap; height: auto; min-height: 54px; padding: 7px 10px; gap: 6px; }
     .nav-brand h1, .nav-brand .logo-icon { display: none; }
     .nav-brand { display: none; }
-    .mode-tabs { flex-shrink: 0; }
+    .mode-tabs { flex: 1; min-width: 0; overflow-x: auto; }
+    .mode-tabs > * { flex-shrink: 0; }
     .mode-tab { white-space: nowrap; }
     .nav-actions { margin-left: auto; }
     .nav-center { flex-basis: 100%; order: 3; padding: 0; }
@@ -531,6 +533,7 @@ body.hanzi-view #poetryFullscreenBtn { display: inline-flex; }
         <button class="mode-tab" data-mode="videos" onclick="switchMode('videos')">🎬 视频</button>
         <button class="mode-tab" data-mode="poetry" onclick="setPoetryView(true)">📜 古诗</button>
         <button class="mode-tab" data-mode="hanzi" onclick="setHanziView(true)">汉字</button>
+        <a class="mode-tab" href="science.html">科学绘本</a>
     </div>
     <div class="nav-center">
         <div class="nav-search">
@@ -618,12 +621,18 @@ body.hanzi-view #poetryFullscreenBtn { display: inline-flex; }
         <button class="stage-nav-left" onclick="prevPage()">◀</button>
         <div class="page-container">
             <div class="page-image-wrapper" id="pageImageWrapper"><img class="page-image" id="pageImage" src="" alt=""></div>
+            <p id="bookImageStatus" role="status" style="color:#fff;background:#253b35;padding:12px 18px;border-radius:12px" hidden></p>
             <div class="page-indicator" id="pageIndicator">1 / 20</div>
         </div>
         <button class="stage-nav-right" onclick="nextPage()">▶</button>
     </div>
+    <div class="book-retell-entry" id="bookRetellEntry" hidden>
+        <button type="button" class="retell-primary" id="openBookRetell">排图讲故事</button>
+        <button type="button" id="retellNextBook" hidden>下一本</button>
+    </div>
     <div class="page-strip" id="pageStrip"></div>
     <div class="player-controls">
+        <p id="bookAudioStatus" role="status" style="text-align:center;margin:6px 12px" hidden></p>
         <div class="progress-container" id="progressContainer"><div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div></div>
         <div class="time-display"><span id="currentTime">0:00</span><span id="durationTime">0:00</span></div>
         <div class="controls-row">
@@ -638,6 +647,32 @@ body.hanzi-view #poetryFullscreenBtn { display: inline-flex; }
         </div>
     </div>
 </div>
+
+<dialog id="bookRetellDialog" aria-labelledby="retellTitle">
+    <header class="retell-header">
+        <div>
+            <p class="retell-book" id="retellBook"></p>
+            <h2 id="retellTitle" tabindex="-1">排图讲故事</h2>
+        </div>
+        <form method="dialog"><button>返回绘本</button></form>
+    </header>
+    <p class="retell-instruction">故事里先发生了什么？按先后顺序点原书插图。</p>
+    <div class="retell-cards" id="retellCards" role="group" aria-label="原书插图"></div>
+    <p class="retell-status" id="retellStatus" role="status"></p>
+    <div class="retell-actions">
+        <button type="button" class="retell-primary" id="retellCheck">看看顺序</button>
+        <button type="button" id="retellRestart">重新排列</button>
+    </div>
+    <section class="retell-story" id="retellStory" aria-labelledby="retellStoryTitle" hidden>
+        <h3 id="retellStoryTitle" tabindex="-1">现在，讲给家人听</h3>
+        <div class="retell-ages" role="group" aria-label="讲述提示难度">
+            <button type="button" data-retell-age="preschool" aria-pressed="true">学龄前</button>
+            <button type="button" data-retell-age="primary" aria-pressed="false">小学低年级</button>
+        </div>
+        <ul id="retellPrompts" aria-live="polite"></ul>
+        <form method="dialog"><button class="retell-primary">我讲完了</button></form>
+    </section>
+</dialog>
 
 <!-- 视频播放器 -->
 <div class="video-player-view" id="videoPlayerView">
@@ -680,6 +715,9 @@ body.hanzi-view #poetryFullscreenBtn { display: inline-flex; }
 <audio id="audioPlayer" preload="auto"></audio>
 <div class="toast-container" id="toastContainer"></div>
 
+<script src="book-retell.js"></script>
+<link rel="stylesheet" href="video-discovery.css">
+<script src="video-discovery.js"></script>
 <script>
 // ============================================
 // 全局状态
@@ -797,6 +835,8 @@ function setPoetryView(on) {
     const frame = $('#poetryFrame');
     if (on) {
         closeHistoryPanel();
+        if ($('#playerView').classList.contains('active')) closePlayer();
+        if ($('#videoPlayerView').classList.contains('active')) closeVideoPlayer();
         if (!frame.getAttribute('src')) frame.src = 'poetry.html';
     } else {
         frame.contentWindow?.stopAudio?.();
@@ -1287,11 +1327,38 @@ let controlsHideTimer = null;
 const CONTROLS_HIDE_DELAY = 5000;
 let immersiveTimer = null;
 const IMMERSIVE_DELAY = 5000;
+const retellDialog = $('#bookRetellDialog');
+const bookRetell = BookRetell.create(retellDialog, encodePath);
+let bookRetellActivity = null;
+let bookAudioFinished = false;
+
+function isAtBookEnd() {
+    return state.currentPageIndex === state.currentBook?.images.length - 1;
+}
+
+function updateBookRetellEntry() {
+    const show = !!bookRetellActivity && (isAtBookEnd() || bookAudioFinished);
+    $('#bookRetellEntry').hidden = !show;
+    $('#retellNextBook').hidden = !show || !getNextBook();
+}
+
+$('#openBookRetell').addEventListener('click', () => {
+    if (!bookRetellActivity) return;
+    audio().pause();
+    bookRetell.open(bookRetellActivity);
+});
+$('#retellNextBook').addEventListener('click', () => {
+    const next = getNextBook();
+    if (next) openBook(next.folder);
+});
 
 function openBook(folder) {
     const book = state.books.find(b => b.folder === folder);
     if (!book) return;
+    bookRetell.close();
     state.currentBook = book;
+    bookRetellActivity = typeof retellDialog.showModal === 'function' ? BookRetell.forBook(book) : null;
+    bookAudioFinished = false;
     state.currentPageIndex = 0;
     state.recentRead = [folder].concat(state.recentRead.filter(f => f !== folder)).slice(0, 50);
     localStorage.setItem('pb_recent', JSON.stringify(state.recentRead));
@@ -1304,8 +1371,16 @@ function openBook(folder) {
     updatePlayerFavBtn();
 
     const audioEl = $('#audioPlayer');
+    audioEl.pause();
     audioEl.playbackRate = state.playbackSpeed;
-    audioEl.src = book.audio ? encodePath(book.audio) : '';
+    if (book.audio) audioEl.src = encodePath(book.audio);
+    else { audioEl.removeAttribute('src'); audioEl.load(); }
+    $('#playBtn').disabled = !book.audio;
+    $('#bookAudioStatus').hidden = !!book.audio;
+    $('#bookAudioStatus').textContent = book.audio ? '' : '这本没有朗读音频，可以自己翻页看图。';
+    $('#currentTime').textContent = '0:00';
+    $('#durationTime').textContent = formatTime(book.duration || 0);
+    $('#progressFill').style.width = '0%';
 
     renderPageStrip(book);
     showPage(state.currentPageIndex);
@@ -1321,13 +1396,16 @@ function openBook(folder) {
     syncScreenWakeLock();
 
     if (book.duration) $('#durationTime').textContent = formatTime(book.duration);
-    audioEl.addEventListener('loadedmetadata', () => { $('#durationTime').textContent = formatTime(audioEl.duration); }, { once: true });
+    audioEl.onloadedmetadata = () => { $('#durationTime').textContent = formatTime(audioEl.duration); };
 
-    if (book.audio) audioEl.play().catch(() => {});
+    if (book.audio && !(bookRetellActivity && isAtBookEnd())) audioEl.play().catch(() => {});
     setupPlayerControlsAutohide();
 }
 
 function closePlayer() {
+    clearTimeout(pageFlipTimer);
+    bookRetell.close();
+    $('#bookRetellEntry').hidden = true;
     const a = $('#audioPlayer'); a.pause();
     state.isPlaying = false; updatePlayButton();
     clearTimeout(controlsHideTimer); clearTimeout(immersiveTimer);
@@ -1363,14 +1441,22 @@ function updateStripWindow(index) {
     });
 }
 
+let pageFlipTimer;
 function showPage(index, animate=false) {
     const b = state.currentBook;
     if (!b || index < 0 || index >= b.images.length) return;
     const w = $('#pageImageWrapper'), img = $('#pageImage');
+    $('#bookImageStatus').hidden = true;
+    img.style.visibility = '';
+    img.alt = `${b.title}，第 ${index+1} 页`;
+    img.onload = () => { $('#bookImageStatus').hidden = true; img.style.visibility = ''; };
+    img.onerror = () => { img.style.visibility = 'hidden'; $('#bookImageStatus').hidden = false; $('#bookImageStatus').textContent = '这一页暂时无法读取。可以换一页，或返回选择其他绘本。'; };
+    clearTimeout(pageFlipTimer);
+    w.classList.remove('flip-out');
     if (animate) {
         w.classList.remove('flip-in'); void w.offsetWidth;
         w.classList.add('flip-out');
-        setTimeout(() => { img.src = encodePath(b.images[index].file); w.classList.remove('flip-out'); void w.offsetWidth; w.classList.add('flip-in'); }, 180);
+        pageFlipTimer = setTimeout(() => { if(state.currentBook !== b) return; img.src = encodePath(b.images[index].file); w.classList.remove('flip-out'); void w.offsetWidth; w.classList.add('flip-in'); }, 180);
     } else {
         img.src = encodePath(b.images[index].file);
     }
@@ -1382,10 +1468,17 @@ function showPage(index, animate=false) {
         if (i === index) t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     });
     saveReadingProgress();
+    updateBookRetellEntry();
 }
-function goToPage(i) { showPage(i, true); }
-function nextPage() { if (state.currentBook && state.currentPageIndex < state.currentBook.images.length - 1) showPage(state.currentPageIndex + 1, true); }
-function prevPage() { if (state.currentPageIndex > 0) showPage(state.currentPageIndex - 1, true); }
+function goToPage(i) {
+    if (!state.currentBook || i < 0 || i >= state.currentBook.images.length) return;
+    audio().pause();
+    const start = state.currentBook.timeline?.[i]?.start;
+    if (Number.isFinite(start) && Number.isFinite(audio().duration)) audio().currentTime = start;
+    showPage(i, true);
+}
+function nextPage() { if (state.currentBook && state.currentPageIndex < state.currentBook.images.length - 1) goToPage(state.currentPageIndex + 1); }
+function prevPage() { if (state.currentPageIndex > 0) goToPage(state.currentPageIndex - 1); }
 
 // 音频同步
 let autoNextEnabled = true;
@@ -1406,20 +1499,35 @@ function playNextBook() {
     if (nx && autoNextEnabled) { showToast('⏭ 自动播放：' + nx.title); openBook(nx.folder); autoNextEnabled = true; hideNextBookToast(); }
 }
 function togglePlay() { const a = audio(); if (!a.src) return; if (state.isPlaying) a.pause(); else { a.play().catch(() => {}); resetControlsTimer(); } }
-audio()?.addEventListener('play', () => { state.isPlaying = true; updatePlayButton(); resetControlsTimer(); startImmersiveTimer(); });
+audio()?.addEventListener('play', () => {
+    bookAudioFinished = false;
+    updateBookRetellEntry();
+    state.isPlaying = true; updatePlayButton(); resetControlsTimer(); startImmersiveTimer();
+});
 audio()?.addEventListener('pause', () => { state.isPlaying = false; updatePlayButton(); clearTimeout(controlsHideTimer); clearTimeout(immersiveTimer); $('#playerView')?.classList.remove('controls-hidden'); exitImmersive(); });
-audio()?.addEventListener('ended', () => { state.isPlaying = false; updatePlayButton(); clearTimeout(controlsHideTimer); clearTimeout(immersiveTimer); $('#playerView')?.classList.remove('controls-hidden'); exitImmersive(); playNextBook(); });
+audio()?.addEventListener('ended', () => {
+    state.isPlaying = false; updatePlayButton(); clearTimeout(controlsHideTimer); clearTimeout(immersiveTimer);
+    $('#playerView')?.classList.remove('controls-hidden'); exitImmersive();
+    if (bookRetellActivity) {
+        bookAudioFinished = true;
+        hideNextBookToast();
+        updateBookRetellEntry();
+    } else {
+        playNextBook();
+    }
+});
 audio()?.addEventListener('timeupdate', () => {
     const a = audio(); if (!a || !state.currentBook) return;
     const ct = a.currentTime;
     if (a.duration) $('#progressFill').style.width = ((ct / a.duration) * 100) + '%';
     $('#currentTime').textContent = formatTime(ct);
     const remaining = a.duration - ct;
-    if (remaining <= 10 && remaining > 0 && !nextBookShown && a.duration > 15) {
+    if (!bookRetellActivity && remaining <= 10 && remaining > 0 && !nextBookShown && a.duration > 15) {
         const nx = getNextBook();
         if (nx && autoNextEnabled) showNextBookHint(nx);
     }
     const tl = state.currentBook.timeline;
+    if (retellDialog.open || (bookRetellActivity && isAtBookEnd() && a.paused)) return;
     if (tl && tl.length) {
         for (let i = 0; i < tl.length; i++) {
             if (ct >= tl[i].start && ct <= tl[i].end) { if (state.currentPageIndex !== i) showPage(i, false); break; }
@@ -1427,6 +1535,11 @@ audio()?.addEventListener('timeupdate', () => {
     }
 });
 function updatePlayButton() { $('#playBtn').textContent = state.isPlaying ? '⏸' : '▶'; }
+audio()?.addEventListener('error', () => {
+    if (!state.currentBook?.audio || !$('#playerView').classList.contains('active')) return;
+    $('#bookAudioStatus').hidden = false;
+    $('#bookAudioStatus').textContent = '朗读暂时无法读取，可以先翻页看图。资源恢复后重新打开这本书即可重试。';
+});
 function skipForward() { const a = audio(); a.currentTime = Math.min(a.currentTime + 10, a.duration || 99999); }
 function skipBackward() { const a = audio(); a.currentTime = Math.max(a.currentTime - 10, 0); }
 function changeSpeed(d) { state.playbackSpeed = Math.max(0.5, Math.min(2.0, Math.round((state.playbackSpeed + d) * 100) / 100)); audio().playbackRate = state.playbackSpeed; $('#speedVal').textContent = state.playbackSpeed + 'x'; }
@@ -1495,7 +1608,11 @@ setInterval(() => { if ($('#playerView').classList.contains('active')) saveReadi
 // 视频播放器
 // ============================================
 const videoEl = () => $('#videoEl');
-let videoAutoNextEnabled = true;
+const videoDiscovery = VideoDiscovery.create(videoEl(), $('#videoPlayerView'), advance => {
+    const next = getNextVideo();
+    if (next && advance) openVideo(next.folder);
+    return !!next;
+});
 
 function openVideo(folder) {
     const v = state.videos.find(x => x.folder === folder);
@@ -1510,6 +1627,7 @@ function openVideo(folder) {
     updateVideoFavBtn();
 
     const ve = videoEl();
+    videoDiscovery.reset();
     const src = encodePath(v.file);
     console.log('[video] 加载:', src);
 
@@ -1520,11 +1638,11 @@ function openVideo(folder) {
 
     ve.src = src;
     const prog = state.videoProgress[folder];
-    ve.addEventListener('loadedmetadata', () => {
+    ve.onloadedmetadata = () => {
         if (prog && prog.currentTime && prog.duration && prog.currentTime < prog.duration - 3) {
             ve.currentTime = prog.currentTime;
         }
-    }, { once: true });
+    };
 
     ve.onerror = () => {
         const err = ve.error;
@@ -1541,7 +1659,6 @@ function openVideo(folder) {
     pv.classList.remove('hide-chrome');
     syncScreenWakeLock();
     document.body.style.overflow = 'hidden';
-    videoAutoNextEnabled = true;
     thumbJobsPaused = true;
 
     renderVideoPlaylist();
@@ -1557,6 +1674,7 @@ function openVideo(folder) {
 }
 
 function closeVideoPlayer() {
+    videoDiscovery.close();
     saveVideoProgress();
     exitAnyFullscreen();
     const ve = videoEl();
@@ -1647,11 +1765,10 @@ function getNextVideo() {
     return pool[idx + 1];
 }
 function playNextVideo() {
-    if (!videoAutoNextEnabled) return;
-    const nx = getNextVideo();
-    if (nx) { showToast('⏭ 自动播放下一个：' + nx.title); openVideo(nx.folder); }
+    const next = getNextVideo();
+    if (next) openVideo(next.folder);
 }
-videoEl()?.addEventListener('ended', () => { saveVideoProgress(); playNextVideo(); });
+videoEl()?.addEventListener('ended', () => { saveVideoProgress(); videoDiscovery.ended(); });
 videoEl()?.addEventListener('pause', () => saveVideoProgress());
 videoEl()?.addEventListener('ratechange', () => { state.videoPlaybackRate = videoEl().playbackRate; });
 
@@ -1908,6 +2025,8 @@ $('#searchInput')?.addEventListener('input', e => debouncedSearch(e.target.value
 
 // 键盘快捷键
 document.addEventListener('keydown', e => {
+    if (e.target.closest('.video-discovery')) return;
+    if (retellDialog.open || (e.key === ' ' && $('#bookRetellEntry').contains(e.target))) return;
     if (document.body.classList.contains('poetry-view') || document.body.classList.contains('hanzi-view')) {
         if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches('input, textarea, select') && !e.target.isContentEditable && (e.key === 'f' || e.key === 'F')) {
             e.preventDefault();

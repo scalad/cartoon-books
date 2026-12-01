@@ -9,6 +9,8 @@
     let data = C.createState(), page = 'map', parentAccess = false, noticeTimer, speechToken = 0, speaking = false;
     let gateAction = null, gateAnswer = 0, activeUtterance = null, storageSnapshot = null;
     const byId = id => lessons.find(lesson => lesson.id === id);
+    const discovery = LearningGames.create();
+    let lastSurprise = '';
     try { storageSnapshot = localStorage.getItem(C.STORAGE_KEY); data = C.parseState(storageSnapshot, lessons); }
     catch { storageWarning(); }
     window.speechSynthesis?.getVoices();
@@ -48,6 +50,7 @@
         noticeTimer = setTimeout(() => { $('notice').hidden = true; }, 4200);
     }
     function stopAudio() {
+        discovery.close();
         speechToken++;
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         activeUtterance = null;
@@ -111,6 +114,10 @@
             <div class="playground-filters"><div class="filter-label" id="scene-label">按生活场景</div><div class="scene-filters" role="group" aria-labelledby="scene-label">${[['all','全部场景'],...categories.map(name => [name,name])].map(([value,label]) => `<button class="scene-filter" data-action="filter-scene" data-value="${value}" aria-pressed="${sceneFilter === value}">${label}<span>${value === 'all' ? lessons.length : lessons.filter(lesson => lesson.sceneCategory === value).length}</span></button>`).join('')}</div><div class="filter-toolbar"><label for="game-filter">想玩什么<select id="game-filter"><option value="all">全部玩法</option>${Object.entries(play.labels).map(([value,label]) => `<option value="${value}" ${gameFilter === value ? 'selected' : ''}>${label}</option>`).join('')}</select></label><label class="story-search" for="story-search">找汉字或故事<input id="story-search" type="search" placeholder="如：水、木桥、猫" value="${esc(search)}" autocomplete="off"></label><button class="filter-reset" data-action="filter-reset">看全部故事</button></div><p id="filter-summary" class="filter-summary" role="status" aria-live="polite"></p></div>
             <div id="story-grid" class="tale-grid"></div><div id="filter-empty" class="filter-empty" hidden><h3>这里暂时没有这类故事</h3><p>换一种玩法，或看看全部场景吧。</p><button class="soft-button" data-action="filter-reset">显示全部故事</button></div></section>
             ${due.length ? `<section class="review-strip"><span class="review-count">${due.length}</span><div><strong>老朋友寄来了一张新图卡</strong><p>今天只安排一小组复习，落下的不用一次补完。</p></div><button class="soft-button" data-action="review" data-id="${due[0].id}">打开图卡 →</button></section>` : ''}`;
+        const quick = document.createElement('section');
+        quick.className = 'quick-adventure';
+        quick.innerHTML = `<div><strong>先玩一个小冒险</strong><p>按下面的筛选帮你挑，换着玩法去发现。</p></div>${data.draft ? '<button class="primary" data-action="resume">继续上次的故事</button>' : ''}<button class="soft-button" data-action="surprise">帮我挑一个</button>`;
+        $('app').querySelector('.welcome').after(quick);
         renderTales();
     }
     function renderTales() {
@@ -214,7 +221,7 @@
             }
             body = play.render(lesson,d.play) + listen + '<p class="evidence-note">动手体验不算独立识字；没有计时，也不需要抢快。</p>';
             narration = d.answered ? lesson.game.success : lesson.game.instruction;
-            controls = d.answered ? '<button class="primary" data-action="next">带上它的汉字牌 →</button>' : '';
+            controls = d.answered ? '<button class="primary" data-action="next">带上它的汉字牌 →</button><button class="secondary" data-action="memory">记忆寻宝 · 翻图配对</button>' : '';
         } else if (!review && d.step === 2) {
             body = `<div class="teaching-pair"><div class="teaching-object">${art.icon(lesson.id)}</div><span class="teaching-arrow" aria-hidden="true">→</span><div><div class="character-tile">${lesson.char}</div><div class="pinyin">${lesson.pinyin}</div></div></div><p class="story-copy">这个字读“${lesson.char}”。</p><p class="story-copy small">${esc(lesson.meaning)}</p>${listen}<p class="evidence-note">图片帮助理解，方框里才是规范汉字。不要求描写。</p>`;
             narration = `这个字读${lesson.char}。${lesson.meaning}`;
@@ -239,6 +246,7 @@
         if (!d || d.mode !== 'lesson' || d.step !== 1 || !syncStorage()) return;
         const lesson = byId(d.lessonId);
         const result = play.reduce(lesson.game,d.play || play.createState(),action,index,target);
+        if (action === 'reset') play.reshuffle(lesson.game);
         if (!result.changed && !result.feedback) return;
         d.play = result.state;
         d.answered = play.isComplete(lesson.game,d.play);
@@ -374,6 +382,18 @@
         const {action,id} = button.dataset;
         if (['map','collection'].includes(action)) navigate(action);
         else if (action === 'start') start(id);
+        else if (action === 'surprise') {
+            const candidates = [...document.querySelectorAll('.tale-card')].map(card=>byId(card.dataset.id));
+            const different = candidates.filter(lesson=>lesson.id !== lastSurprise && lesson.id !== data.draft?.lessonId);
+            const choices = different.length ? different : candidates;
+            if (!choices.length) { notify('换个筛选条件，再帮你挑一个。'); return; }
+            const lesson = choices[Math.floor(Math.random()*choices.length)];
+            lastSurprise = lesson.id;
+            start(lesson.id);
+        }
+        else if (action === 'memory' && data.draft?.step === 1 && data.draft.answered) {
+            stopAudio(); discovery.memory(byId(data.draft.lessonId));
+        }
         else if (action === 'review') start(id,'review');
         else if (action === 'resume') ensureConsent(()=>navigate('story'));
         else if (action === 'pause') navigate('map');
@@ -489,6 +509,7 @@
         }
     });
     window.HanziApp = {home:()=>navigate('map'),stopAudio,leave:()=>{
+        discovery.close();
         stopAudio();
         if ($('parent-dialog').open) $('parent-dialog').close();
         gateAction = null;

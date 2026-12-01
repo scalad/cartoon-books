@@ -1,0 +1,818 @@
+{
+  "baseline": {
+    "fullStories": 9,
+    "result": "passed",
+    "source": "science-playtest-ze3lkaa9"
+  },
+  "round1": {
+    "browserErrors": [],
+    "records": {
+      "shadow": {
+        "guess": 1,
+        "trials": [
+          0,
+          1,
+          2
+        ],
+        "note": "",
+        "completed": true,
+        "mission": 2
+      },
+      "ramp": {
+        "guess": 1,
+        "trials": [
+          2,
+          0
+        ],
+        "note": "",
+        "completed": true,
+        "mission": 2
+      },
+      "float": {
+        "guess": 1,
+        "trials": [
+          0,
+          2,
+          1
+        ],
+        "note": "",
+        "completed": true,
+        "mission": 2
+      },
+      "magnet": {
+        "guess": 1,
+        "trials": [
+          0,
+          1,
+          2
+        ],
+        "note": "",
+        "completed": true,
+        "mission": 2
+      },
+      "sound": {
+        "guess": 1,
+        "trials": [
+          1,
+          0,
+          2
+        ],
+        "note": "",
+        "completed": true,
+        "mission": 2
+      },
+      "balance": {
+        "guess": 1,
+        "trials": [
+          0,
+          1,
+          2
+        ],
+        "note": "",
+        "completed": true,
+        "mission": 2
+      }
+    }
+  },
+  "round2": {
+    "viewport": [
+      390,
+      844
+    ],
+    "browserErrors": [],
+    "fullStories": [
+      "shadow",
+      "ramp",
+      "float",
+      "magnet",
+      "sound",
+      "balance"
+    ],
+    "cancelAnimation": "passed",
+    "corruptedStorage": "passed"
+  },
+  "round3": {
+    "browserErrors": [],
+    "audioFiles": 132,
+    "audioDurations": [
+      {
+        "id": "shadow-page-0",
+        "duration": 16.104
+      },
+      {
+        "id": "shadow-page-1",
+        "duration": 12.408
+      },
+      {
+        "id": "shadow-page-2",
+        "duration": 11.544
+      },
+      {
+        "id": "shadow-page-3",
+        "duration": 17.28
+      },
+      {
+        "id": "shadow-choice-0",
+        "duration": 8.088
+      },
+      {
+        "id": "shadow-choice-1",
+        "duration": 8.208
+      },
+      {
+        "id": "shadow-choice-2",
+        "duration": 8.256
+      },
+      {
+        "id": "shadow-setting-0",
+        "duration": 5.496
+      },
+      {
+        "id": "shadow-setting-1",
+        "duration": 5.496
+      },
+      {
+        "id": "shadow-setting-2",
+        "duration": 5.232
+      },
+      {
+        "id": "shadow-result-0",
+        "duration": 5.76
+      },
+      {
+        "id": "shadow-result-1",
+        "duration": 4.272
+      },
+      {
+        "id": "shadow-result-2",
+        "duration": 5.952
+      },
+      {
+        "id": "shadow-goal-0",
+        "duration": 5.448
+      },
+      {
+        "id": "shadow-goal-1",
+        "duration": 6.648
+      },
+      {
+        "id": "shadow-challenge-0",
+        "duration": 3.744
+      },
+      {
+        "id": "shadow-challenge-1",
+        "duration": 4.128
+      },
+      {
+        "id": "shadow-challenge-2",
+        "duration": 3.144
+      },
+      {
+        "id": "shadow-touch",
+        "duration": 5.784
+      },
+      {
+        "id": "shadow-success",
+        "duration": 10.32
+      },
+      {
+        "id": "shadow-preschool",
+        "duration": 9.36
+      },
+      {
+        "id": "shadow-primary",
+        "duration": 11.16
+      },
+      {
+        "id": "ramp-page-0",
+        "duration": 16.056
+      },
+      {
+        "id": "ramp-page-1",
+        "duration": 13.248
+      },
+      {
+        "id": "ramp-page-2",
+        "duration": 11.448
+      },
+      {
+        "id": "ramp-page-3",
+        "duration": 17.424
+      },
+      {
+        "id": "ramp-choice-0",
+        "duration": 8.928
+      },
+      {
+        "id": "ramp-choice-1",
+        "duration": 9
+      },
+      {
+        "id": "ramp-choice-2",
+        "duration": 8.304
+      },
+      {
+        "id": "ramp-setting-0",
+        "duration": 4.944
+      },
+      {
+        "id": "ramp-setting-1",
+        "duration": 4.92
+      },
+      {
+        "id": "ramp-setting-2",
+        "duration": 4.92
+      },
+      {
+        "id": "ramp-result-0",
+        "duration": 6.144
+      },
+      {
+        "id": "ramp-result-1",
+        "duration": 6.6
+      },
+      {
+        "id": "ramp-result-2",
+        "duration": 4.872
+      },
+      {
+        "id": "ramp-goal-0",
+        "duration": 5.976
+      },
+      {
+        "id": "ramp-goal-1",
+        "duration": 7.656
+      },
+      {
+        "id": "ramp-challenge-0",
+        "duration": 3.6
+      },
+      {
+        "id": "ramp-challenge-1",
+        "duration": 4.536
+      },
+      {
+        "id": "ramp-challenge-2",
+        "duration": 3.168
+      },
+      {
+        "id": "ramp-touch",
+        "duration": 5.688
+      },
+      {
+        "id": "ramp-success",
+        "duration": 9.984
+      },
+      {
+        "id": "ramp-preschool",
+        "duration": 8.376
+      },
+      {
+        "id": "ramp-primary",
+        "duration": 11.592
+      },
+      {
+        "id": "float-page-0",
+        "duration": 17.52
+      },
+      {
+        "id": "float-page-1",
+        "duration": 12.864
+      },
+      {
+        "id": "float-page-2",
+        "duration": 12.744
+      },
+      {
+        "id": "float-page-3",
+        "duration": 18.264
+      },
+      {
+        "id": "float-choice-0",
+        "duration": 9.984
+      },
+      {
+        "id": "float-choice-1",
+        "duration": 9
+      },
+      {
+        "id": "float-choice-2",
+        "duration": 8.592
+      },
+      {
+        "id": "float-setting-0",
+        "duration": 5.256
+      },
+      {
+        "id": "float-setting-1",
+        "duration": 5.112
+      },
+      {
+        "id": "float-setting-2",
+        "duration": 5.16
+      },
+      {
+        "id": "float-result-0",
+        "duration": 6.168
+      },
+      {
+        "id": "float-result-1",
+        "duration": 4.32
+      },
+      {
+        "id": "float-result-2",
+        "duration": 9.408
+      },
+      {
+        "id": "float-goal-0",
+        "duration": 8.736
+      },
+      {
+        "id": "float-goal-1",
+        "duration": 6.984
+      },
+      {
+        "id": "float-challenge-0",
+        "duration": 3.912
+      },
+      {
+        "id": "float-challenge-1",
+        "duration": 3.864
+      },
+      {
+        "id": "float-challenge-2",
+        "duration": 4.272
+      },
+      {
+        "id": "float-touch",
+        "duration": 6.48
+      },
+      {
+        "id": "float-success",
+        "duration": 9.864
+      },
+      {
+        "id": "float-preschool",
+        "duration": 9.888
+      },
+      {
+        "id": "float-primary",
+        "duration": 11.088
+      },
+      {
+        "id": "magnet-page-0",
+        "duration": 18.744
+      },
+      {
+        "id": "magnet-page-1",
+        "duration": 13.248
+      },
+      {
+        "id": "magnet-page-2",
+        "duration": 12.264
+      },
+      {
+        "id": "magnet-page-3",
+        "duration": 17.64
+      },
+      {
+        "id": "magnet-choice-0",
+        "duration": 8.568
+      },
+      {
+        "id": "magnet-choice-1",
+        "duration": 8.736
+      },
+      {
+        "id": "magnet-choice-2",
+        "duration": 9.24
+      },
+      {
+        "id": "magnet-setting-0",
+        "duration": 4.92
+      },
+      {
+        "id": "magnet-setting-1",
+        "duration": 5.136
+      },
+      {
+        "id": "magnet-setting-2",
+        "duration": 5.16
+      },
+      {
+        "id": "magnet-result-0",
+        "duration": 5.832
+      },
+      {
+        "id": "magnet-result-1",
+        "duration": 4.848
+      },
+      {
+        "id": "magnet-result-2",
+        "duration": 7.248
+      },
+      {
+        "id": "magnet-goal-0",
+        "duration": 5.952
+      },
+      {
+        "id": "magnet-goal-1",
+        "duration": 7.872
+      },
+      {
+        "id": "magnet-challenge-0",
+        "duration": 4.464
+      },
+      {
+        "id": "magnet-challenge-1",
+        "duration": 3.36
+      },
+      {
+        "id": "magnet-challenge-2",
+        "duration": 4.368
+      },
+      {
+        "id": "magnet-touch",
+        "duration": 4.656
+      },
+      {
+        "id": "magnet-success",
+        "duration": 10.512
+      },
+      {
+        "id": "magnet-preschool",
+        "duration": 9.288
+      },
+      {
+        "id": "magnet-primary",
+        "duration": 10.872
+      },
+      {
+        "id": "sound-page-0",
+        "duration": 18.72
+      },
+      {
+        "id": "sound-page-1",
+        "duration": 12.912
+      },
+      {
+        "id": "sound-page-2",
+        "duration": 11.808
+      },
+      {
+        "id": "sound-page-3",
+        "duration": 18.624
+      },
+      {
+        "id": "sound-choice-0",
+        "duration": 8.568
+      },
+      {
+        "id": "sound-choice-1",
+        "duration": 8.592
+      },
+      {
+        "id": "sound-choice-2",
+        "duration": 8.52
+      },
+      {
+        "id": "sound-setting-0",
+        "duration": 5.328
+      },
+      {
+        "id": "sound-setting-1",
+        "duration": 5.232
+      },
+      {
+        "id": "sound-setting-2",
+        "duration": 5.184
+      },
+      {
+        "id": "sound-result-0",
+        "duration": 3.744
+      },
+      {
+        "id": "sound-result-1",
+        "duration": 4.248
+      },
+      {
+        "id": "sound-result-2",
+        "duration": 5.064
+      },
+      {
+        "id": "sound-goal-0",
+        "duration": 5.304
+      },
+      {
+        "id": "sound-goal-1",
+        "duration": 6.912
+      },
+      {
+        "id": "sound-challenge-0",
+        "duration": 3.552
+      },
+      {
+        "id": "sound-challenge-1",
+        "duration": 3.288
+      },
+      {
+        "id": "sound-challenge-2",
+        "duration": 3.576
+      },
+      {
+        "id": "sound-touch",
+        "duration": 5.88
+      },
+      {
+        "id": "sound-success",
+        "duration": 11.424
+      },
+      {
+        "id": "sound-preschool",
+        "duration": 8.448
+      },
+      {
+        "id": "sound-primary",
+        "duration": 11.304
+      },
+      {
+        "id": "balance-page-0",
+        "duration": 18.6
+      },
+      {
+        "id": "balance-page-1",
+        "duration": 12.624
+      },
+      {
+        "id": "balance-page-2",
+        "duration": 13.08
+      },
+      {
+        "id": "balance-page-3",
+        "duration": 17.952
+      },
+      {
+        "id": "balance-choice-0",
+        "duration": 8.736
+      },
+      {
+        "id": "balance-choice-1",
+        "duration": 8.904
+      },
+      {
+        "id": "balance-choice-2",
+        "duration": 8.736
+      },
+      {
+        "id": "balance-setting-0",
+        "duration": 5.448
+      },
+      {
+        "id": "balance-setting-1",
+        "duration": 5.664
+      },
+      {
+        "id": "balance-setting-2",
+        "duration": 5.688
+      },
+      {
+        "id": "balance-result-0",
+        "duration": 5.52
+      },
+      {
+        "id": "balance-result-1",
+        "duration": 7.272
+      },
+      {
+        "id": "balance-result-2",
+        "duration": 7.008
+      },
+      {
+        "id": "balance-goal-0",
+        "duration": 7.056
+      },
+      {
+        "id": "balance-goal-1",
+        "duration": 6.888
+      },
+      {
+        "id": "balance-challenge-0",
+        "duration": 2.304
+      },
+      {
+        "id": "balance-challenge-1",
+        "duration": 3.384
+      },
+      {
+        "id": "balance-challenge-2",
+        "duration": 4.008
+      },
+      {
+        "id": "balance-touch",
+        "duration": 5.832
+      },
+      {
+        "id": "balance-success",
+        "duration": 11.328
+      },
+      {
+        "id": "balance-preschool",
+        "duration": 10.776
+      },
+      {
+        "id": "balance-primary",
+        "duration": 11.352
+      }
+    ],
+    "pauseResume": "passed",
+    "interruptAndNavigate": "passed",
+    "missingAudioRecovery": "passed",
+    "storageUnavailable": "passed",
+    "reducedMotion": "passed",
+    "fullStories": [
+      "shadow",
+      "ramp",
+      "float",
+      "magnet",
+      "sound",
+      "balance"
+    ]
+  },
+  "interaction": {
+    "results": [
+      {
+        "book": "shadow",
+        "width": 1440,
+        "gestures": "passed",
+        "freePlay": "passed",
+        "challengeCards": 3,
+        "wrongAttempts": "passed",
+        "duplicateCompletion": "passed"
+      },
+      {
+        "book": "ramp",
+        "width": 1440,
+        "gestures": "passed",
+        "freePlay": "passed",
+        "challengeCards": 3,
+        "wrongAttempts": "passed",
+        "duplicateCompletion": "passed"
+      },
+      {
+        "book": "float",
+        "width": 1440,
+        "gestures": "passed",
+        "freePlay": "passed",
+        "challengeCards": 3,
+        "wrongAttempts": "passed",
+        "duplicateCompletion": "passed"
+      },
+      {
+        "book": "magnet",
+        "width": 1440,
+        "gestures": "passed",
+        "freePlay": "passed",
+        "challengeCards": 3,
+        "wrongAttempts": "passed",
+        "duplicateCompletion": "passed"
+      },
+      {
+        "book": "sound",
+        "width": 1440,
+        "gestures": "passed",
+        "freePlay": "passed",
+        "challengeCards": 3,
+        "wrongAttempts": "passed",
+        "duplicateCompletion": "passed"
+      },
+      {
+        "book": "balance",
+        "width": 1440,
+        "gestures": "passed",
+        "freePlay": "passed",
+        "challengeCards": 3,
+        "wrongAttempts": "passed",
+        "duplicateCompletion": "passed"
+      },
+      {
+        "book": "shadow",
+        "width": 390,
+        "gestures": "passed",
+        "freePlay": "passed",
+        "challengeCards": 3,
+        "wrongAttempts": "passed",
+        "duplicateCompletion": "passed"
+      },
+      {
+        "book": "ramp",
+        "width": 390,
+        "gestures": "passed",
+        "freePlay": "passed",
+        "challengeCards": 3,
+        "wrongAttempts": "passed",
+        "duplicateCompletion": "passed"
+      },
+      {
+        "book": "float",
+        "width": 390,
+        "gestures": "passed",
+        "freePlay": "passed",
+        "challengeCards": 3,
+        "wrongAttempts": "passed",
+        "duplicateCompletion": "passed"
+      },
+      {
+        "book": "magnet",
+        "width": 390,
+        "gestures": "passed",
+        "freePlay": "passed",
+        "challengeCards": 3,
+        "wrongAttempts": "passed",
+        "duplicateCompletion": "passed"
+      },
+      {
+        "book": "sound",
+        "width": 390,
+        "gestures": "passed",
+        "freePlay": "passed",
+        "challengeCards": 3,
+        "wrongAttempts": "passed",
+        "duplicateCompletion": "passed"
+      },
+      {
+        "book": "balance",
+        "width": 390,
+        "gestures": "passed",
+        "freePlay": "passed",
+        "challengeCards": 3,
+        "wrongAttempts": "passed",
+        "duplicateCompletion": "passed"
+      },
+      {
+        "book": "shadow",
+        "width": 820,
+        "gestures": "passed",
+        "freePlay": "passed",
+        "challengeCards": 3,
+        "wrongAttempts": "passed",
+        "duplicateCompletion": "passed"
+      },
+      {
+        "book": "ramp",
+        "width": 820,
+        "gestures": "passed",
+        "freePlay": "passed",
+        "challengeCards": 3,
+        "wrongAttempts": "passed",
+        "duplicateCompletion": "passed"
+      },
+      {
+        "book": "float",
+        "width": 820,
+        "gestures": "passed",
+        "freePlay": "passed",
+        "challengeCards": 3,
+        "wrongAttempts": "passed",
+        "duplicateCompletion": "passed"
+      },
+      {
+        "book": "magnet",
+        "width": 820,
+        "gestures": "passed",
+        "freePlay": "passed",
+        "challengeCards": 3,
+        "wrongAttempts": "passed",
+        "duplicateCompletion": "passed"
+      },
+      {
+        "book": "sound",
+        "width": 820,
+        "gestures": "passed",
+        "freePlay": "passed",
+        "challengeCards": 3,
+        "wrongAttempts": "passed",
+        "duplicateCompletion": "passed"
+      },
+      {
+        "book": "balance",
+        "width": 820,
+        "gestures": "passed",
+        "freePlay": "passed",
+        "challengeCards": 3,
+        "wrongAttempts": "passed",
+        "duplicateCompletion": "passed"
+      }
+    ],
+    "instrumentFrequencies": [
+      220,
+      330,
+      440
+    ],
+    "audioWaveform": "nonzero",
+    "browserErrors": []
+  },
+  "sharedCompletionAudio": {
+    "duration": 7.176,
+    "playing": true
+  }
+}

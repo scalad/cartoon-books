@@ -1,0 +1,18 @@
+[
+  {
+    "width": 1280,
+    "poetry": 6,
+    "hanzi_memory": 14,
+    "book_fixture": 3,
+    "video_fixture": 3,
+    "page_errors": []
+  },
+  {
+    "width": 390,
+    "poetry": 6,
+    "hanzi_memory": 14,
+    "book_fixture": 3,
+    "video_fixture": 3,
+    "page_errors": []
+  }
+]

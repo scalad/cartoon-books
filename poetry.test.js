@@ -78,7 +78,7 @@ test('playback includes introductions, repeats the correct stage and cancels sta
     const audio = {pause() {}, load() {}, removeAttribute() {this.src = null;}, play() {return Promise.resolve();}};
     let pending;
     const context = vm.createContext({
-        $: id => elements[id], audio, current: poems[0], selectedLine: 0,
+        $: id => elements[id], audio, current: poems[0], selectedLine: 0, poemGames: {close() {}},
         audioGeneration: 0, audioTimer: null, playing: false, singleLine: false, sequenceStart: 0,
         renderLines() {}, highlightLine() {},
         setTimeout(fn) {pending = fn; return 1;}, clearTimeout() {pending = null;}
@@ -146,7 +146,7 @@ test('blocked autoplay leaves a usable manual narration prompt', async () => {
         play() {return Promise.reject(Object.assign(new Error('blocked'), {name: 'NotAllowedError'}));}
     };
     const context = vm.createContext({
-        $: id => elements[id], audio, current: poems[0], selectedLine: 0,
+        $: id => elements[id], audio, current: poems[0], selectedLine: 0, poemGames: {close() {}},
         audioGeneration: 0, audioTimer: null, playing: false, singleLine: false, sequenceStart: 0,
         renderLines() {}, highlightLine() {}, clearTimeout() {}, setTimeout() {}
     });
@@ -266,7 +266,7 @@ test('verse art follows narration, replay and loops with only one next-image pre
     const audio = {pause() {}, load() {}, removeAttribute() {this.src = null;}, play() {return Promise.resolve();}};
     let pending;
     const context = vm.createContext({
-        $: id => elements[id], nextScene, audio, current: poems[0], selectedLine: 0,
+        $: id => elements[id], nextScene, audio, current: poems[0], selectedLine: 0, poemGames: {close() {}},
         audioGeneration: 0, audioTimer: null, playing: false, singleLine: false, sequenceStart: 0,
         renderLines() {}, setTimeout(fn) {pending = fn; return 1;}, clearTimeout() {pending = null;},
         updateScene(source, nextSource) {

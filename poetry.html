@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#f7f4ed">
 <title>古诗背诵 · 阅读世界</title>
 <link rel="stylesheet" href="poetry.css">
+<link rel="stylesheet" href="learning-games.css">
+<script src="learning-games.js" defer></script>
 <script src="poetry.js" defer></script>
 </head>
 <body>
@@ -33,6 +35,7 @@
     <div class="reveal-tools"><button id="hide-next" hidden>再藏一句</button><button id="reveal" hidden>查看原文</button></div>
     <div class="audio-tools"><button id="play" class="primary">朗读全诗</button><button id="play-line">朗读此句</button><button id="stop">停止</button><label>速度<select id="speed"><option value="0.8" selected>慢速</option><option value="1">正常</option><option value="1.2">稍快</option></select></label><label><input id="loop" type="checkbox"> 循环</label><label><input type="checkbox" id="pinyin"> 显示拼音</label></div>
     <p id="audio-status" class="muted" role="status">选择一句，再点「朗读此句」跟读。</p><audio id="narration" preload="none"></audio>
+    <div class="lg-launch" aria-label="诗画小游戏"><button id="poem-listen-game">听诗找画</button><button id="poem-order-game">排图成诗</button></div>
     <div class="assessment" role="group" aria-label="掌握程度"><div><button data-grade="learning">还需练习</button><button data-grade="recited">我能背了</button><button data-grade="mastered">已经熟练</button></div></div>
   </div></div>
 </section>

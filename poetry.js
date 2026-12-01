@@ -9,6 +9,12 @@ const labels = {new: '未学习', learning: '学习中', recited: '能背', mast
 let poems = [], current = null, pool = [], selectedLine = 0, hiddenCount = 0, revealing = false;
 let progress = {}, noticeTimer, audioTimer, audioGeneration = 0, playing = false, singleLine = false, sequenceStart = 0;
 const audio = $('narration');
+const poemGames = LearningGames.create();
+for (const mode of ['listen','order']) $('poem-' + mode + '-game').onclick = () => {
+    if (!current) return;
+    stopAudio();
+    poemGames.poem(current, mode, poems);
+};
 let sceneFront = $('scene-image'), nextScene = $('scene-next');
 let sceneGeneration = 0, sceneTimer, sceneTarget = null, sceneTransitioning = false;
 try { progress = JSON.parse(localStorage.getItem('pb_poetry_progress') || '{}'); } catch { progress = {}; }
@@ -228,6 +234,7 @@ function route() {
     }
 }
 function stopAudio() {
+    poemGames.close();
     audioGeneration++;
     clearTimeout(audioTimer);
     playing = false;

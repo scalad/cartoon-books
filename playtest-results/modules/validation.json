@@ -1,0 +1,31 @@
+{
+  "scope": ["绘本", "视频", "古诗", "汉字"],
+  "browserCommand": "python scripts/modules-playtest.py",
+  "browserResult": "passed",
+  "browserResultsFile": "browser-results.json",
+  "baselineCommand": "python scripts/modules-baseline.py",
+  "baselineResult": {"poems": 3, "hanziGameTypes": 7, "hanziRoundsPerType": 2, "result": "passed"},
+  "unitCommand": "npm test",
+  "unitResult": {"total": 70, "passed": 69, "failed": 1},
+  "remainingFailure": {
+    "test": "photo provenance covers every lesson exactly once",
+    "source": "hanzi.test.js:437",
+    "reason": "bird 的原始 PNG 位于素材清单记录的另一工作目录，该文件在当前机器不存在。没有删去或放宽该检查。",
+    "missingFile": "E:/gitlab-ai/cartoon-books/vibe_images/hanzi-bird-realistic-v1_1795246817065_e60676b6.png"
+  },
+  "verified": [
+    "古诗本地原有音频实际开始播放，听诗找画和排图成诗可重复完成",
+    "汉字原有操作、随机筛选入口、恢复故事、记忆配对、错误重试和重新洗牌",
+    "新增小游戏不改写古诗掌握程度或汉字学习记录",
+    "测试绘本的排图、线索、分龄提示、换图和快速翻页",
+    "测试视频实际播放和寻址、片段循环、看后讲述、默认停止、显式开启连播",
+    "键盘空格可激活视频讲述按钮，不误触全局播放快捷键",
+    "模块切换清理、缺图与缺视频的 HTTP 404 提示、桌面与手机无横向溢出",
+    "新增脚本语法检查和 git diff --check 通过"
+  ],
+  "limitations": [
+    "原始绘本和视频媒体当前不在本地，真实媒体播放尚未验证。",
+    "book-fixture 与 video-fixture 截图仅展示隔离浏览器中的测试素材。测试临时借用本地古诗插图并生成短视频，没有替换 books.json、videos.json 或 config.json。",
+    "交互验证和视觉检查由开发测试完成，不是儿童可用性研究或学习效果评估。"
+  ]
+}

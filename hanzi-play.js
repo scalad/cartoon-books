@@ -11,6 +11,18 @@
         sort: '分类', reveal: '揭图', sequence: '步骤操作'
     });
     const owns = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+    const pieceOrders = new WeakMap();
+    function pieceOrder(game, renew = false) {
+        if (!game.pieces) return [];
+        if (!pieceOrders.has(game) || renew) {
+            const old = pieceOrders.get(game) || game.pieces.map((_,i)=>i);
+            const order = [...old];
+            for(let i=order.length-1;i>0;i--) {const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+            if(order.length>1 && order.every((v,i)=>v===old[i])) order.push(order.shift());
+            pieceOrders.set(game,order);
+        }
+        return pieceOrders.get(game);
+    }
     const integer = Number.isInteger;
     const inRange = (value, length) => integer(value) && value >= 0 && value < length;
     const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -248,7 +260,8 @@
                     <small class="play-target-state">${count ? `已放 ${count} / ${expected} 件` : '点击或拖到这里'}</small>
                 </button>`;
             }).join('')}</div></div></div><figcaption class="play-caption">写实AI场景 · 操作层为游戏示意</figcaption></figure>
-            <div class="play-piece-tray" aria-label="可操作的物件">${game.pieces.map((piece, index) => {
+            <div class="play-piece-tray" aria-label="可操作的物件">${pieceOrder(game).map(index => {
+                const piece = game.pieces[index];
                 const placed = state.done.includes(index), selected = state.selected === index;
                 return `<button type="button" class="play-piece${placed ? ' play-piece-placed' : ''}${selected ? ' play-piece-selected' : ''}" draggable="${placed ? 'false' : 'true'}" data-play-piece="${index}" data-action="play-pick" data-index="${index}" aria-pressed="${selected}"${placed ? ' disabled' : ''}>
                     ${game.type === 'sequence' ? `<span class="play-piece-order">第 ${index + 1} 步</span>` : ''}${pieceVisual(lesson, piece, index)}<span class="play-piece-label">${escape(piece.label)}</span><small class="play-state-label">${placed ? '已放好' : selected ? '已选中 · 点击位置放下' : '点选或拖动'}</small>
@@ -296,5 +309,5 @@
         </section>`;
     }
 
-    return Object.freeze({createState, reduce, isComplete, render, labels});
+    return Object.freeze({createState, reduce, isComplete, render, labels, reshuffle: game => pieceOrder(game,true)});
 }));
